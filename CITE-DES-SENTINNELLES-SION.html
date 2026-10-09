@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Cité des Sentinelles Sion — Suite Pastorale</title>
     <link rel="icon" type="image/png" href="logo-sion.png">
     <link rel="apple-touch-icon" href="logo-sion.png">
@@ -16,6 +16,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
 
     <style>
+        
+        /* ==== FIX ANTI-ZOOM SUR FOCUS INPUT/SELECT (iOS Safari & Android) ==== */
+        input, textarea, select, button {
+            touch-action: manipulation;
+        }
+        input[type="text"], input[type="email"], input[type="password"],
+        input[type="number"], input[type="search"], input[type="url"],
+        input[type="tel"], input[type="date"], input[type="time"],
+        textarea, select {
+            font-size: 16px !important;
+        }
+        @media (max-width: 900px) {
+            * { -webkit-text-size-adjust: none; text-size-adjust: none; }
+        }
+        /* ================================================================== */
         /* ==========================================================================
            1. CHARTE GRAPHIQUE ÉPURÉE (3 COULEURS : BLANC-BEIGE / NOIR / BLEU CIEL)
            ========================================================================== */
