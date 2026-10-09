@@ -91,6 +91,13 @@
             scroll-behavior: smooth;
         }
 
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden; /* Empêche le défilement de toute la page */
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-page);
@@ -98,9 +105,6 @@
             font-size: 14.5px;
             line-height: 1.55;
             -webkit-font-smoothing: antialiased;
-            min-height: 100vh;
-            overflow-y: auto;
-            overflow-x: hidden;
         }
 
         h1, h2, h3, h4, h5 {
@@ -121,15 +125,14 @@
         ::-webkit-scrollbar-thumb:hover { background: var(--border-beige-strong); }
 
         /* ==========================================================================
-           2. STRUCTURE & LAYOUT PRINCIPAL (100% SCROLLABLE & RESPONSIVE)
+           2. STRUCTURE & LAYOUT PRINCIPAL (SIDEBAR FIXE / CONTENU SCROLLABLE)
            ========================================================================== */
         .app-layout {
             display: flex;
-            min-height: 100vh;
+            height: 100vh;
             width: 100vw;
             position: relative;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden; /* Le layout global reste bloqué */
         }
 
         /* OVERLAY BACKDROP MOBILE */
@@ -150,10 +153,12 @@
         }
 
         /* ==========================================================================
-           3. SIDEBAR (Blanc-Beige, Épurée & Scrollable)
+           3. SIDEBAR (Bloquée / Fixe à gauche, ne défile pas avec le contenu)
            ========================================================================== */
         .sidebar {
             width: var(--sidebar-width);
+            height: 100vh;
+            max-height: 100vh;
             background: var(--bg-beige-subtle);
             color: var(--text-dark);
             display: flex;
@@ -161,8 +166,10 @@
             border-right: 1px solid var(--border-beige);
             flex-shrink: 0;
             z-index: 100;
-            min-height: 100vh;
-            overflow-y: auto;
+            position: sticky;
+            top: 0;
+            left: 0;
+            overflow-y: auto; /* Défilement interne indépendant uniquement si écran très court */
             -webkit-overflow-scrolling: touch;
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
@@ -371,7 +378,8 @@
             display: flex;
             flex-direction: column;
             min-width: 0;
-            min-height: 100vh;
+            height: 100vh;
+            max-height: 100vh;
             background: var(--bg-page);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
@@ -573,8 +581,6 @@
         .content-scroll {
             flex: 1;
             padding: 24px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
         }
 
         .page-container {
@@ -3448,9 +3454,8 @@ function switchView(viewId, linkEl) {
     }
 
     AppState.currentView = viewId;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    const contentScroll = document.querySelector('.content-scroll');
-    if (contentScroll) contentScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    const mainWrapper = document.querySelector('.main-wrapper');
+    if (mainWrapper) mainWrapper.scrollTo({ top: 0, behavior: 'smooth' });
     closeSidebarMobile();
 }
 
