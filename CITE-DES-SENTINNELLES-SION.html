@@ -3055,6 +3055,88 @@
 </div>
 
 
+<!-- MODAL STUDIO DE PARTAGE / INVITATIONS -->
+<div class="modal-backdrop" id="shareStudioModalBackdrop" onclick="handleBackdropClick(event, 'shareStudioModalBackdrop')">
+    <div class="modal-panel" style="max-width:560px;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-share-nodes" style="color:var(--sky-primary);"></i> Studio de Partage — Invitation</h3>
+            <button class="modal-close-btn" onclick="closeModal('shareStudioModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+
+            <!-- Titre & Thème -->
+            <div style="background:var(--bg-beige-subtle); border:1px solid var(--border-beige); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:18px;">
+                <div style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; font-weight:700; color:var(--text-black);" id="modalShareEventTitle">Culte d'Adoration</div>
+                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px; font-style:italic;" id="modalShareEventTheme">—</div>
+            </div>
+
+            <!-- Message texte généré -->
+            <div class="form-group">
+                <label class="form-label"><i class="fa-solid fa-message" style="color:var(--sky-primary);"></i> Message d'Invitation (prêt à envoyer)</label>
+                <div style="background:var(--bg-beige-input); border:1px solid var(--border-beige); border-radius:var(--radius-sm); padding:12px 14px; font-size:0.82rem; color:var(--text-dark); white-space:pre-wrap; line-height:1.6; max-height:140px; overflow-y:auto;" id="modalInvMsgPreview">🕊️ CITÉ DES SENTINNELLES SION 🕊️
+
+Vous êtes cordialement invité(e) à notre prochain culte.
+
+📅 Voir la carte ci-dessous pour les détails
+📍 Temple Central — Cité de Sion
+🎤 Pasteur EZECHIEL EZE EL-KANA
+
+Soyez les bienvenus dans la présence divine !
+— Équipe Pastorale</div>
+                <div style="margin-top:8px;">
+                    <button class="btn btn-outline btn-sm" id="btnCopyInvMsg">
+                        <i class="fa-solid fa-copy"></i> Copier le message
+                    </button>
+                    <span style="font-size:0.75rem; color:var(--text-tertiary); margin-left:8px;">Copiez puis collez dans votre groupe WhatsApp</span>
+                </div>
+            </div>
+
+            <!-- Lien de partage -->
+            <div class="form-group" style="margin-top:6px;">
+                <label class="form-label"><i class="fa-solid fa-link" style="color:var(--sky-primary);"></i> Lien de Partage</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" class="form-input" id="modalShareUrlInput" readonly style="font-size:0.8rem; background:var(--bg-beige-input);">
+                    <button class="btn btn-outline btn-sm" id="btnCopyLink" onclick="copyShareUrl()" style="flex-shrink:0;"><i class="fa-solid fa-copy"></i> Copier</button>
+                </div>
+            </div>
+
+            <!-- Boutons de partage -->
+            <div style="margin-top:16px;">
+                <label class="form-label"><i class="fa-solid fa-paper-plane" style="color:var(--sky-primary);"></i> Envoyer directement</label>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+                    <a class="btn btn-sm" id="btnShareWa" href="#" target="_blank" rel="noopener"
+                       style="background:#25D366; color:#fff; border:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                    </a>
+                    <a class="btn btn-sm" id="btnShareFb" href="#" target="_blank" rel="noopener"
+                       style="background:#1877F2; color:#fff; border:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-brands fa-facebook"></i> Facebook
+                    </a>
+                    <a class="btn btn-sm" id="btnShareTg" href="#" target="_blank" rel="noopener"
+                       style="background:#229ED9; color:#fff; border:none; display:inline-flex; align-items:center; gap:6px;">
+                        <i class="fa-brands fa-telegram"></i> Telegram
+                    </a>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-tertiary); margin-top:8px;">
+                    <i class="fa-solid fa-circle-info"></i>
+                    Pour envoyer dans un <strong>groupe WhatsApp</strong> : configurez le lien du groupe dans <em>Paramètres → Configuration WhatsApp</em>, puis cliquez sur <strong>Copier le message</strong> et collez-le dans votre groupe.
+                </p>
+            </div>
+
+            <!-- QR Code -->
+            <div style="text-align:center; margin-top:16px; padding-top:16px; border-top:1px solid var(--border-beige);">
+                <p style="font-size:0.78rem; color:var(--text-muted); margin-bottom:8px;"><i class="fa-solid fa-qrcode"></i> QR Code de l'invitation (scannez pour partager)</p>
+                <img id="modalQrCodeImg" src="" alt="QR Code invitation" style="width:140px; height:140px; border-radius:var(--radius-md); border:1px solid var(--border-beige);">
+            </div>
+
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" onclick="closeModal('shareStudioModalBackdrop')">Fermer</button>
+        </div>
+    </div>
+</div>
+
+
 <!-- TOAST CONTAINER -->
 <div class="toast-shelf" id="toastShelf"></div>
 
@@ -4197,8 +4279,11 @@ function renderInvitations() {
         });
     }
 
-    document.getElementById('sidebarInvBadge').textContent = AppState.invitations.length;
-    document.getElementById('kpiInvitations').textContent = AppState.invitations.length;
+    // Badge sidebar (élément optionnel)
+    const sidebarBadge = document.getElementById('sidebarInvBadge');
+    if (sidebarBadge) sidebarBadge.textContent = AppState.invitations.length;
+    const kpiInv = document.getElementById('kpiInvitations');
+    if (kpiInv) kpiInv.textContent = AppState.invitations.length;
 }
 
 function openInviteModal() {
@@ -4319,18 +4404,55 @@ function buildInvitationSharePayload() {
 function openShareStudioModal() {
     const payload = buildInvitationSharePayload();
 
-    document.getElementById('modalShareEventTitle').textContent = payload.title;
-    document.getElementById('modalShareEventTheme').textContent = payload.theme;
-    document.getElementById('modalShareUrlInput').value = payload.shareUrl;
+    const titleEl = document.getElementById('modalShareEventTitle');
+    const themeEl = document.getElementById('modalShareEventTheme');
+    const urlEl   = document.getElementById('modalShareUrlInput');
+    const msgEl   = document.getElementById('modalInvMsgPreview');
+    if (titleEl) titleEl.textContent = payload.title;
+    if (themeEl) themeEl.textContent = payload.theme;
+    if (urlEl)   urlEl.value = payload.shareUrl;
+    if (msgEl)   msgEl.textContent = payload.plainText;
 
     const encText = encodeURIComponent(payload.plainText);
-    const encUrl = encodeURIComponent(payload.shareUrl);
+    const encUrl  = encodeURIComponent(payload.shareUrl);
 
-    document.getElementById('btnShareWa').href = `https://wa.me/?text=${encText}%0A%0A${encUrl}`;
-    document.getElementById('btnShareFb').href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`;
-    document.getElementById('btnShareTg').href = `https://t.me/share/url?url=${encUrl}&text=${encText}`;
+    // Récupérer le lien du groupe WhatsApp configuré dans les paramètres
+    const waSettings = JSON.parse(localStorage.getItem(SETT_KEYS.wa) || '{}');
+    const waGroupLink = waSettings.groupLink || '';
 
-    document.getElementById('modalQrCodeImg').src = `https://chart.googleapis.com/chart?cht=qr&chs=180x180&chl=${encUrl}&choe=UTF-8&chld=M|2`;
+    // Bouton WhatsApp : si lien de groupe configuré → partage dans le groupe, sinon lien universel
+    const btnWa = document.getElementById('btnShareWa');
+    if (btnWa) {
+        if (waGroupLink && waGroupLink.startsWith('https://chat.whatsapp.com/')) {
+            // Ouvre le groupe ; le message est copié pour que l'utilisateur le colle
+            btnWa.href = waGroupLink;
+            btnWa.title = 'Ouvrir le groupe WhatsApp (copiez le message ci-dessus)';
+        } else {
+            btnWa.href = `https://wa.me/?text=${encText}%0A%0A${encUrl}`;
+            btnWa.title = 'Partager via WhatsApp';
+        }
+    }
+
+    const btnFb = document.getElementById('btnShareFb');
+    if (btnFb) btnFb.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`;
+
+    const btnTg = document.getElementById('btnShareTg');
+    if (btnTg) btnTg.href = `https://t.me/share/url?url=${encUrl}&text=${encText}`;
+
+    const qrImg = document.getElementById('modalQrCodeImg');
+    if (qrImg) qrImg.src = `https://chart.googleapis.com/chart?cht=qr&chs=180x180&chl=${encUrl}&choe=UTF-8&chld=M|2`;
+
+    // Préparer le bouton "Copier le message" pour le groupe
+    const copyMsgBtn = document.getElementById('btnCopyInvMsg');
+    if (copyMsgBtn) {
+        copyMsgBtn.onclick = () => {
+            navigator.clipboard.writeText(payload.plainText).then(() => {
+                copyMsgBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copié !';
+                setTimeout(() => { copyMsgBtn.innerHTML = '<i class="fa-solid fa-copy"></i> Copier le message'; }, 2500);
+                showToast('success', 'Message d\'invitation copié ! Collez-le dans votre groupe WhatsApp.');
+            });
+        };
+    }
 
     openModal('shareStudioModalBackdrop');
 }
