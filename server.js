@@ -399,26 +399,78 @@ app.delete('/api/members/:id', authenticateToken, async (req, res) => {
 app.get('/api/finances', async (req, res) => {
     if (useSupabase) {
         const { data, error } = await supabase.from('finances').select('*').order('id', { ascending: false });
-        if (!error && data) return res.json(data);
+        if (!error && data) {
+            const mapped = data.map(item => {
+                let cat = item.cat;
+                let desc = item.label || item.desc || 'Écriture Trésorerie';
+                if (!cat) {
+                    const lLower = (desc + '').toLowerCase();
+                    if (lLower.includes('dîme') || lLower.includes('dime') || lLower.includes('prémice')) cat = 'Dîmes';
+                    else if (lLower.includes('offrande')) cat = 'Offrandes';
+                    else if (item.type === 'Entrée') cat = 'Offrandes & Dons';
+                    else cat = 'Dépense';
+                }
+                return {
+                    id: item.id,
+                    date: item.date,
+                    desc: desc,
+                    cat: cat,
+                    type: item.type || 'Entrée',
+                    amount: Number(item.amount) || 0,
+                    status: item.status || 'Validé'
+                };
+            });
+            return res.json(mapped);
+        }
     }
     db.all(`SELECT * FROM finances ORDER BY id DESC`, [], (err, rows) => {
         if (err) return res.status(500).json({ error: err.message });
-        res.json(rows);
+        res.json(rows.map(item => ({
+            id: item.id,
+            date: item.date,
+            desc: item.desc || item.label || 'Écriture Trésorerie',
+            cat: item.cat || (item.type === 'Entrée' ? 'Offrandes & Dîmes' : 'Dépense'),
+            type: item.type,
+            amount: Number(item.amount) || 0,
+            status: item.status || 'Validé'
+        })));
     });
 });
 
 app.post('/api/finances', authenticateToken, async (req, res) => {
     const { date, desc, cat, type, amount } = req.body;
+    const cleanAmount = Number(amount) || 0;
+    const cleanDate = date || new Date().toLocaleDateString('fr-FR');
+    const cleanCat = cat || (type === 'Sortie' ? 'Dépense' : 'Offrandes');
+    const cleanDesc = desc || `${cleanCat} du ${cleanDate}`;
+    const cleanType = type || 'Entrée';
+
     if (useSupabase) {
-        const { data, error } = await supabase.from('finances').insert([{ date, label: desc || cat || 'Dîme / Don', type: type || 'Entrée', amount: Number(amount) || 0, status: 'Validé' }]).select();
-        if (!error && data && data[0]) return res.json(data[0]);
+        const { data, error } = await supabase.from('finances').insert([{
+            date: cleanDate,
+            label: cleanDesc,
+            type: cleanType,
+            amount: cleanAmount,
+            status: 'Validé'
+        }]).select();
+        if (!error && data && data[0]) {
+            return res.json({
+                id: data[0].id,
+                date: data[0].date,
+                desc: cleanDesc,
+                cat: cleanCat,
+                type: cleanType,
+                amount: cleanAmount,
+                status: 'Validé'
+            });
+        }
     }
     db.run(
         `INSERT INTO finances (date, desc, cat, type, amount) VALUES (?, ?, ?, ?, ?)`,
-        [date, desc, cat, type, amount],
+        [cleanDate, cleanDesc, cleanCat, cleanType, cleanAmount],
         function(err) {
             if (err) return res.status(500).json({ error: err.message });
-            res.json({ id: this.lastID, date, desc, cat, type, amount });
+            res.json({ id: this.lastID, date: cleanDate, desc: cleanDesc, cat: cleanCat, type: cleanType, amount: cleanAmount, status: 'Validé' });
         }
     );
 });

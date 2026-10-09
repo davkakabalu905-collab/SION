@@ -2090,8 +2090,8 @@
                                 <span class="kpi-label">Trésorerie Actuelle</span>
                                 <div class="kpi-icon-box"><i class="fa-solid fa-coins"></i></div>
                             </div>
-                            <div class="kpi-value" id="kpiFinance">0</div>
-                            <div class="kpi-trend">FCFA · <span class="trend-highlight">Solde initial</span></div>
+                            <div class="kpi-value"><span id="kpiFinance">0</span> <span style="font-size:0.95rem; font-weight:700; color:var(--sky-dark);">FC</span></div>
+                            <div class="kpi-trend">Franc Congolais (CDF) · <span class="trend-highlight">Solde net</span></div>
                         </div>
                     </div>
 
@@ -2475,30 +2475,41 @@
                     <div class="page-header">
                         <div class="page-title-group">
                             <h1>Trésorerie & Intendance de Sion</h1>
-                            <p>Gérez avec rigueur et fidélité les offrandes, dîmes et engagements missionnaires.</p>
+                            <p>Gérez avec rigueur et fidélité les dîmes, offrandes et engagements missionnaires en Francs Congolais (CDF / FC).</p>
                         </div>
                         <div class="page-actions">
+                            <button class="btn btn-outline btn-sm" onclick="toggleTitheCalculator()"><i class="fa-solid fa-calculator"></i> Calculateur de Dîme (10%)</button>
                             <button class="btn btn-primary btn-sm" onclick="openFinanceModal()"><i class="fa-solid fa-receipt"></i> Enregistrer une Opération</button>
                         </div>
                     </div>
 
-                    <div class="grid-3col">
+                    <!-- 4 KPIs FINANCIERS COMPLETS EN FRANC CONGOLAIS -->
+                    <div class="grid-4col" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
                         <div class="kpi-card">
                             <div class="kpi-top">
-                                <span class="kpi-label">Entrées du Mois</span>
-                                <div class="kpi-icon-box"><i class="fa-solid fa-arrow-down"></i></div>
+                                <span class="kpi-label">Dîmes Collectées</span>
+                                <div class="kpi-icon-box" style="color:#0284c7; background:#e0f2fe;"><i class="fa-solid fa-hand-holding-dollar"></i></div>
                             </div>
-                            <div class="kpi-value" id="kpiFinanceEntrees">0</div>
-                            <div class="kpi-trend">FCFA · Recettes & dîmes</div>
+                            <div class="kpi-value"><span id="kpiFinanceDimes">0</span> <small style="font-size:0.9rem; font-weight:700; color:var(--sky-dark);">FC</small></div>
+                            <div class="kpi-trend">Lévitique 27:30 · <span class="trend-highlight">10% Sacré</span></div>
+                        </div>
+
+                        <div class="kpi-card">
+                            <div class="kpi-top">
+                                <span class="kpi-label">Offrandes & Dons</span>
+                                <div class="kpi-icon-box" style="color:#d97706; background:#fef3c7;"><i class="fa-solid fa-church"></i></div>
+                            </div>
+                            <div class="kpi-value"><span id="kpiFinanceOffrandes">0</span> <small style="font-size:0.9rem; font-weight:700; color:#d97706;">FC</small></div>
+                            <div class="kpi-trend">Cultes & actions de grâce</div>
                         </div>
 
                         <div class="kpi-card">
                             <div class="kpi-top">
                                 <span class="kpi-label">Dépenses & Missions</span>
-                                <div class="kpi-icon-box"><i class="fa-solid fa-arrow-up"></i></div>
+                                <div class="kpi-icon-box" style="color:#dc2626; background:#fee2e2;"><i class="fa-solid fa-arrow-trend-down"></i></div>
                             </div>
-                            <div class="kpi-value" id="kpiFinanceSorties">0</div>
-                            <div class="kpi-trend">FCFA · Charges & aides</div>
+                            <div class="kpi-value"><span id="kpiFinanceSorties">0</span> <small style="font-size:0.9rem; font-weight:700; color:#dc2626;">FC</small></div>
+                            <div class="kpi-trend">Charges, aides & logistique</div>
                         </div>
 
                         <div class="kpi-card">
@@ -2506,15 +2517,89 @@
                                 <span class="kpi-label">Solde Trésorerie</span>
                                 <div class="kpi-icon-box"><i class="fa-solid fa-vault"></i></div>
                             </div>
-                            <div class="kpi-value" id="kpiFinanceSolde" style="color:var(--sky-dark);">0</div>
-                            <div class="kpi-trend"><span class="trend-highlight">Solde en temps réel</span></div>
+                            <div class="kpi-value" style="color:var(--sky-dark);"><span id="kpiFinanceSolde">0</span> <small style="font-size:0.9rem; font-weight:700;">FC</small></div>
+                            <div class="kpi-trend">Entrées totales : <span class="trend-highlight" id="kpiFinanceEntrees">0 FC</span></div>
+                        </div>
+                    </div>
+
+                    <!-- CALCULATEUR SPIRITUEL DE DÎME (10%) & OFFRANDE EN FRANC CONGOLAIS -->
+                    <div class="card" id="titheCalculatorCard" style="margin-top:18px; border:1px solid var(--sky-border); background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+                        <div class="card-header-clean" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <div style="width:36px; height:36px; border-radius:10px; background:var(--sky-light); color:var(--sky-dark); display:flex; align-items:center; justify-content:center; font-size:1.1rem;">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <div>
+                                    <h3 style="margin:0; font-size:1.05rem; color:var(--text-black);">Moteur de Calcul de Dîme & Offrande</h3>
+                                    <p style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">Calcul automatique de la dîme biblique (10%) et des offrandes en Francs Congolais (CDF / FC).</p>
+                                </div>
+                            </div>
+                            <span class="badge badge-sky"><i class="fa-solid fa-bible"></i> Lévitique 27:30 · Malachie 3:10</span>
+                        </div>
+
+                        <div style="padding:16px 20px 20px 20px;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; align-items:start;">
+                                <!-- Saisie du montant -->
+                                <div>
+                                    <label class="form-label" style="font-weight:700;">Revenu Brut / Salaire / Bénéfice (en Francs Congolais)</label>
+                                    <div style="position:relative;">
+                                        <input type="number" class="form-input" id="titheInputRevenu" placeholder="Ex: 250000" min="0" oninput="calculateTitheLive(this.value)" style="font-size:1.05rem; font-weight:700; padding-right:55px;">
+                                        <span style="position:absolute; right:14px; top:50%; transform:translateY(-50%); font-weight:800; color:var(--sky-dark); font-size:0.9rem;">FC</span>
+                                    </div>
+                                    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+                                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:3px 8px;" onclick="setQuickRevenu(50000)">50 000 FC</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:3px 8px;" onclick="setQuickRevenu(100000)">100 000 FC</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:3px 8px;" onclick="setQuickRevenu(250000)">250 000 FC</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:3px 8px;" onclick="setQuickRevenu(500000)">500 000 FC</button>
+                                        <button type="button" class="btn btn-ghost btn-sm" style="font-size:0.75rem; padding:3px 8px;" onclick="setQuickRevenu(1000000)">1 000 000 FC</button>
+                                    </div>
+                                </div>
+
+                                <!-- Résultats dynamiques -->
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px;">
+                                    <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:12px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+                                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; display:block;">Dîme Sacrée (10%)</span>
+                                        <div style="font-size:1.25rem; font-weight:800; color:var(--sky-dark); margin:4px 0;"><span id="calcTithe10">0</span> <small style="font-size:0.75rem;">FC</small></div>
+                                        <span style="font-size:0.7rem; color:#16a34a;"><i class="fa-solid fa-check"></i> Part de l'Éternel</span>
+                                    </div>
+
+                                    <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:12px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+                                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; display:block;">Offrande Libre (5%)</span>
+                                        <div style="font-size:1.25rem; font-weight:800; color:#d97706; margin:4px 0;"><span id="calcOffering5">0</span> <small style="font-size:0.75rem;">FC</small></div>
+                                        <span style="font-size:0.7rem; color:var(--text-muted);"><i class="fa-solid fa-heart"></i> Libéralité</span>
+                                    </div>
+
+                                    <div style="background:#ffffff; border:1px solid var(--border-light); border-radius:12px; padding:12px; box-shadow:0 2px 6px rgba(0,0,0,0.03);">
+                                        <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600; display:block;">Reste Béni (85%)</span>
+                                        <div style="font-size:1.25rem; font-weight:800; color:var(--text-black); margin:4px 0;"><span id="calcRemaining">0</span> <small style="font-size:0.75rem;">FC</small></div>
+                                        <span style="font-size:0.7rem; color:var(--text-muted);"><i class="fa-solid fa-shield"></i> Subsistance</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border-light); flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="prefillOfferingEntry()"><i class="fa-solid fa-heart"></i> Comptabiliser l'Offrande (5%)</button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="prefillTitheEntry()"><i class="fa-solid fa-hand-holding-dollar"></i> Comptabiliser la Dîme (10%)</button>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Journal des opérations -->
                     <div class="card" style="margin-top:18px;">
-                        <div class="card-header-clean">
-                            <h3><i class="fa-solid fa-book-bible"></i> Journal des Écritures Financières</h3>
+                        <div class="card-header-clean" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                            <div>
+                                <h3 style="margin:0;"><i class="fa-solid fa-book-bible"></i> Journal des Écritures Financières</h3>
+                                <p style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">Toutes les transactions sont enregistrées et ventilées en Franc Congolais (FC).</p>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <div class="btn-group" style="display:inline-flex; border:1px solid var(--border-light); border-radius:8px; overflow:hidden; background:#fff;">
+                                    <button class="btn btn-ghost btn-sm" id="btnFilterAll" onclick="setFinanceFilter('all')" style="padding:5px 10px; font-weight:600; font-size:0.78rem;">Tout</button>
+                                    <button class="btn btn-ghost btn-sm" id="btnFilterDimes" onclick="setFinanceFilter('dimes')" style="padding:5px 10px; font-weight:600; font-size:0.78rem;">Dîmes</button>
+                                    <button class="btn btn-ghost btn-sm" id="btnFilterOffrandes" onclick="setFinanceFilter('offrandes')" style="padding:5px 10px; font-weight:600; font-size:0.78rem;">Offrandes</button>
+                                    <button class="btn btn-ghost btn-sm" id="btnFilterSorties" onclick="setFinanceFilter('sorties')" style="padding:5px 10px; font-weight:600; font-size:0.78rem;">Dépenses</button>
+                                </div>
+                                <span id="financeFilterSummary" class="badge badge-sky">0 opération · 0 FC</span>
+                            </div>
                         </div>
 
                         <div class="table-responsive">
@@ -2525,7 +2610,7 @@
                                         <th>Libellé de l'Opération</th>
                                         <th>Catégorie</th>
                                         <th>Nature</th>
-                                        <th>Montant (FCFA)</th>
+                                        <th>Montant (FC)</th>
                                         <th style="text-align:right;">Actions</th>
                                     </tr>
                                 </thead>
@@ -2886,7 +2971,7 @@
 <div class="modal-backdrop" id="financeModalBackdrop" onclick="handleBackdropClick(event, 'financeModalBackdrop')">
     <div class="modal-panel">
         <div class="modal-header">
-            <h3><i class="fa-solid fa-receipt" style="color:var(--sky-primary);"></i> Enregistrer une Écriture</h3>
+            <h3><i class="fa-solid fa-receipt" style="color:var(--sky-primary);"></i> Enregistrer une Écriture (FC)</h3>
             <button class="modal-close-btn" onclick="closeModal('financeModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <form id="financeModalForm" onsubmit="handleSaveFinance(event)">
@@ -2894,37 +2979,41 @@
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Type de Mouvement</label>
-                        <select class="form-select" id="mFinType" required>
-                            <option value="Entrée">Entrée (Recette / Dîme)</option>
-                            <option value="Sortie">Sortie (Dépense / Aide)</option>
+                        <select class="form-select" id="mFinType" required onchange="handleFinanceTypeChange(this.value)">
+                            <option value="Entrée">Entrée (Dîme / Offrande / Don)</option>
+                            <option value="Sortie">Sortie (Dépense / Aide / Mission)</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Montant (FCFA)</label>
-                        <input type="number" class="form-input" id="mFinAmount" placeholder="Ex: 150000" required min="100">
+                        <label class="form-label">Montant (en Francs Congolais - FC)</label>
+                        <div style="position:relative;">
+                            <input type="number" class="form-input" id="mFinAmount" placeholder="Ex: 50000" required min="10" style="padding-right:45px; font-weight:700;">
+                            <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); font-weight:700; color:var(--sky-dark); font-size:0.85rem;">FC</span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">Libellé / Description</label>
-                    <input type="text" class="form-input" id="mFinDesc" placeholder="Ex: Dîmes Culte de Dimanche..." required>
+                    <label class="form-label">Libellé / Motif</label>
+                    <input type="text" class="form-input" id="mFinDesc" placeholder="Ex: Dîmes Culte Dominical, Action de grâce..." required>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label">Catégorie Comptable</label>
                     <select class="form-select" id="mFinCat">
-                        <option value="Dîmes">Dîmes & Prémices</option>
-                        <option value="Offrandes">Offrandes Ordinaires</option>
-                        <option value="Offrandes spéciales">Offrandes Spéciales / Veillée</option>
-                        <option value="Équipement">Équipement & Sonorisation</option>
-                        <option value="Aide sociale">Aide Sociale & Fraternelle</option>
-                        <option value="Mission">Mission & Évangélisation</option>
+                        <option value="Dîmes">Dîmes &amp; Prémices</option>
+                        <option value="Offrandes">Offrandes Ordinaires (Cultes)</option>
+                        <option value="Offrandes spéciales">Offrandes Spéciales &amp; Actions de Grâces</option>
+                        <option value="Dons &amp; Partenaires">Dons &amp; Soutiens Missionnaires</option>
+                        <option value="Charges &amp; Temple">Charges du Temple &amp; Équipement</option>
+                        <option value="Aide sociale">Aide Sociale &amp; Diaconie</option>
+                        <option value="Mission">Mission &amp; Évangélisation</option>
                     </select>
                 </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" onclick="closeModal('financeModalBackdrop')">Annuler</button>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Comptabiliser</button>
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Comptabiliser en FC</button>
             </div>
         </form>
     </div>
@@ -3893,8 +3982,105 @@ async function deleteMember(id) {
 }
 
 /* ==========================================================================
-   FINANCES & TRÉSORERIE
+   FINANCES, TRÉSORERIE & MOTEUR DE CALCUL DE DÎME (FRANC CONGOLAIS - CDF / FC)
    ========================================================================== */
+let currentFinanceFilter = 'all';
+
+function setFinanceFilter(filter) {
+    currentFinanceFilter = filter;
+    ['btnFilterAll', 'btnFilterDimes', 'btnFilterOffrandes', 'btnFilterSorties'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) btn.classList.remove('active', 'btn-primary');
+    });
+
+    const activeMap = {
+        'all': 'btnFilterAll',
+        'dimes': 'btnFilterDimes',
+        'offrandes': 'btnFilterOffrandes',
+        'sorties': 'btnFilterSorties'
+    };
+    const activeBtn = document.getElementById(activeMap[filter]);
+    if (activeBtn) activeBtn.classList.add('active', 'btn-primary');
+
+    renderFinances();
+}
+
+function toggleTitheCalculator() {
+    const card = document.getElementById('titheCalculatorCard');
+    if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const inp = document.getElementById('titheInputRevenu');
+        if (inp) inp.focus();
+    }
+}
+
+function calculateTitheLive(val) {
+    const cleanNum = Number((val + '').replace(/\s+/g, '').replace(/,/g, '.')) || 0;
+    const tithe10 = Math.round(cleanNum * 0.10);
+    const offering5 = Math.round(cleanNum * 0.05);
+    const remaining = Math.max(0, cleanNum - tithe10 - offering5);
+
+    const elTithe = document.getElementById('calcTithe10');
+    const elOff = document.getElementById('calcOffering5');
+    const elRem = document.getElementById('calcRemaining');
+
+    if (elTithe) elTithe.textContent = tithe10.toLocaleString('fr-FR');
+    if (elOff) elOff.textContent = offering5.toLocaleString('fr-FR');
+    if (elRem) elRem.textContent = remaining.toLocaleString('fr-FR');
+}
+
+function setQuickRevenu(amount) {
+    const inp = document.getElementById('titheInputRevenu');
+    if (inp) {
+        inp.value = amount;
+        calculateTitheLive(amount);
+    }
+}
+
+function prefillTitheEntry() {
+    const inp = document.getElementById('titheInputRevenu');
+    const cleanNum = Number(inp ? (inp.value + '').replace(/\s+/g, '') : 0) || 0;
+    const titheAmount = cleanNum > 0 ? Math.round(cleanNum * 0.10) : 50000;
+
+    openFinanceModal();
+    const typeSelect = document.getElementById('mFinType');
+    const catSelect = document.getElementById('mFinCat');
+    const amountInp = document.getElementById('mFinAmount');
+    const descInp = document.getElementById('mFinDesc');
+
+    if (typeSelect) typeSelect.value = 'Entrée';
+    if (catSelect) catSelect.value = 'Dîmes';
+    if (amountInp) amountInp.value = titheAmount;
+    if (descInp) descInp.value = cleanNum > 0 ? `Dîme (10% sur ${cleanNum.toLocaleString('fr-FR')} FC)` : 'Dîme de fidélité pastorale (Lévitique 27:30)';
+}
+
+function prefillOfferingEntry() {
+    const inp = document.getElementById('titheInputRevenu');
+    const cleanNum = Number(inp ? (inp.value + '').replace(/\s+/g, '') : 0) || 0;
+    const offeringAmount = cleanNum > 0 ? Math.round(cleanNum * 0.05) : 25000;
+
+    openFinanceModal();
+    const typeSelect = document.getElementById('mFinType');
+    const catSelect = document.getElementById('mFinCat');
+    const amountInp = document.getElementById('mFinAmount');
+    const descInp = document.getElementById('mFinDesc');
+
+    if (typeSelect) typeSelect.value = 'Entrée';
+    if (catSelect) catSelect.value = 'Offrandes';
+    if (amountInp) amountInp.value = offeringAmount;
+    if (descInp) descInp.value = "Offrande d'action de grâces & libéralité";
+}
+
+function handleFinanceTypeChange(type) {
+    const catSelect = document.getElementById('mFinCat');
+    if (!catSelect) return;
+    if (type === 'Sortie') {
+        catSelect.value = 'Charges & Temple';
+    } else {
+        catSelect.value = 'Dîmes';
+    }
+}
+
 function renderFinances() {
     const tbody = document.getElementById('financesTableBody');
     if (!tbody) return;
@@ -3902,34 +4088,76 @@ function renderFinances() {
 
     let totalEntrees = 0;
     let totalSorties = 0;
+    let totalDimes = 0;
+    let totalOffrandes = 0;
 
-    if (AppState.finances.length === 0) {
+    // Normalisation et calculs globaux
+    AppState.finances.forEach(f => {
+        const amountNum = Number(f.amount) || 0;
+        const isEntry = f.type === 'Entrée';
+        const labelText = (f.desc || f.label || '').toLowerCase();
+        const catText = (f.cat || '').toLowerCase();
+
+        if (isEntry) {
+            totalEntrees += amountNum;
+            if (catText.includes('dîme') || catText.includes('dime') || catText.includes('prémice') || labelText.includes('dîme') || labelText.includes('dime')) {
+                totalDimes += amountNum;
+            } else {
+                totalOffrandes += amountNum;
+            }
+        } else {
+            totalSorties += amountNum;
+        }
+    });
+
+    // Filtrage pour affichage dans le tableau
+    let filteredFinances = AppState.finances.filter(f => {
+        const isEntry = f.type === 'Entrée';
+        const labelText = (f.desc || f.label || '').toLowerCase();
+        const catText = (f.cat || '').toLowerCase();
+
+        if (currentFinanceFilter === 'dimes') {
+            return isEntry && (catText.includes('dîme') || catText.includes('dime') || catText.includes('prémice') || labelText.includes('dîme') || labelText.includes('dime'));
+        }
+        if (currentFinanceFilter === 'offrandes') {
+            return isEntry && !(catText.includes('dîme') || catText.includes('dime') || catText.includes('prémice') || labelText.includes('dîme') || labelText.includes('dime'));
+        }
+        if (currentFinanceFilter === 'sorties') {
+            return !isEntry;
+        }
+        return true;
+    });
+
+    let filteredSubtotal = 0;
+
+    if (filteredFinances.length === 0) {
         tbody.innerHTML = `
             <tr>
                 <td colspan="6" class="empty-state-row">
                     <i class="fa-solid fa-receipt"></i>
-                    <strong>0 Écriture Comptable</strong><br>
-                    <span style="font-size:0.8rem;">Cliquez sur « Enregistrer une Opération » pour enregistrer une dîme ou offrande.</span>
+                    <strong>0 Écriture Comptable ${currentFinanceFilter !== 'all' ? 'dans cette catégorie' : ''}</strong><br>
+                    <span style="font-size:0.8rem;">Cliquez sur « Enregistrer une Opération » pour enregistrer une dîme ou offrande en Franc Congolais (FC).</span>
                 </td>
             </tr>
         `;
     } else {
-        AppState.finances.forEach(f => {
+        filteredFinances.forEach(f => {
             const amountNum = Number(f.amount) || 0;
-            if (f.type === 'Entrée') totalEntrees += amountNum;
-            else totalSorties += amountNum;
+            const isEntry = f.type === 'Entrée';
+            filteredSubtotal += amountNum;
 
             const tr = document.createElement('tr');
-            const isEntry = f.type === 'Entrée';
-            const badgeClass = isEntry ? 'badge-sky' : 'badge-beige';
-            const formattedAmount = amountNum.toLocaleString('fr-FR') + ' FCFA';
+            const badgeClass = isEntry ? 'badge-sky' : 'badge-danger';
+            const formattedAmount = amountNum.toLocaleString('fr-FR') + ' FC';
+            const displayDesc = f.desc || f.label || 'Opération Trésorerie';
+            const displayCat = f.cat || (isEntry ? 'Offrandes' : 'Dépense');
 
             tr.innerHTML = `
-                <td>${escapeHtml(f.date)}</td>
-                <td><strong>${escapeHtml(f.desc)}</strong></td>
-                <td><span class="badge badge-beige">${escapeHtml(f.cat)}</span></td>
+                <td>${escapeHtml(f.date || '')}</td>
+                <td><strong>${escapeHtml(displayDesc)}</strong></td>
+                <td><span class="badge badge-beige">${escapeHtml(displayCat)}</span></td>
                 <td><span class="badge ${badgeClass}">${escapeHtml(f.type)}</span></td>
-                <td><strong style="color:${isEntry ? 'var(--sky-dark)' : 'var(--text-black)'};">${isEntry ? '+' : '-'} ${formattedAmount}</strong></td>
+                <td><strong style="color:${isEntry ? 'var(--sky-dark)' : '#dc2626'};">${isEntry ? '+' : '-'} ${formattedAmount}</strong></td>
                 <td style="text-align:right;">
                     <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteFinance(${f.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
                 </td>
@@ -3939,26 +4167,53 @@ function renderFinances() {
     }
 
     const solde = totalEntrees - totalSorties;
-    document.getElementById('kpiFinance').textContent = solde.toLocaleString('fr-FR');
-    document.getElementById('kpiFinanceEntrees').textContent = totalEntrees.toLocaleString('fr-FR');
-    document.getElementById('kpiFinanceSorties').textContent = totalSorties.toLocaleString('fr-FR');
-    document.getElementById('kpiFinanceSolde').textContent = solde.toLocaleString('fr-FR');
+
+    // Mise à jour de tous les compteurs en Francs Congolais (FC)
+    const elDash = document.getElementById('kpiFinance');
+    if (elDash) elDash.textContent = solde.toLocaleString('fr-FR');
+
+    const elDimes = document.getElementById('kpiFinanceDimes');
+    if (elDimes) elDimes.textContent = totalDimes.toLocaleString('fr-FR');
+
+    const elOffr = document.getElementById('kpiFinanceOffrandes');
+    if (elOffr) elOffr.textContent = totalOffrandes.toLocaleString('fr-FR');
+
+    const elEntrees = document.getElementById('kpiFinanceEntrees');
+    if (elEntrees) elEntrees.textContent = totalEntrees.toLocaleString('fr-FR') + ' FC';
+
+    const elSorties = document.getElementById('kpiFinanceSorties');
+    if (elSorties) elSorties.textContent = totalSorties.toLocaleString('fr-FR');
+
+    const elSolde = document.getElementById('kpiFinanceSolde');
+    if (elSolde) elSolde.textContent = solde.toLocaleString('fr-FR');
+
+    const elSummary = document.getElementById('financeFilterSummary');
+    if (elSummary) {
+        elSummary.textContent = `${filteredFinances.length} opération(s) · Total: ${filteredSubtotal.toLocaleString('fr-FR')} FC`;
+    }
 }
 
 function openFinanceModal() {
-    document.getElementById('financeModalForm').reset();
+    const form = document.getElementById('financeModalForm');
+    if (form) form.reset();
     openModal('financeModalBackdrop');
 }
 
 async function handleSaveFinance(e) {
     e.preventDefault();
     const type = document.getElementById('mFinType').value;
-    const amount = parseInt(document.getElementById('mFinAmount').value, 10) || 0;
-    const desc = document.getElementById('mFinDesc').value;
+    const rawAmount = document.getElementById('mFinAmount').value;
+    const amount = Number((rawAmount + '').replace(/\s+/g, '').replace(/,/g, '.')) || 0;
+    const desc = document.getElementById('mFinDesc').value.trim();
     const cat = document.getElementById('mFinCat').value;
     const date = new Date().toLocaleDateString('fr-FR');
-    const payload = { date, desc, cat, type, amount };
 
+    if (amount <= 0) {
+        showToast('error', 'Veuillez saisir un montant valide en Francs Congolais.');
+        return;
+    }
+
+    const payload = { date, desc, cat, type, amount };
     const tempId = Date.now();
     const newF = { id: tempId, ...payload };
     AppState.finances.unshift(newF);
@@ -3969,14 +4224,14 @@ async function handleSaveFinance(e) {
 
     closeModal('financeModalBackdrop');
     renderFinances();
-    showToast('success', `Opération enregistrée : ${amount.toLocaleString('fr-FR')} FCFA`);
+    showToast('success', `Opération enregistrée : ${amount.toLocaleString('fr-FR')} FC`);
 }
 
 async function deleteFinance(id) {
     AppState.finances = AppState.finances.filter(f => f.id !== id);
     renderFinances();
     apiFetch(`/api/finances/${id}`, 'DELETE');
-    showToast('info', 'Écriture supprimée.');
+    showToast('info', 'Écriture retirée du journal.');
 }
 
 /* ==========================================================================
