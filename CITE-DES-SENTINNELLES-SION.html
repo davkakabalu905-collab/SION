@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Cité des Sentinelles Sion — Suite Pastorale</title>
     <link rel="icon" type="image/png" href="logo-sion.png">
     <link rel="apple-touch-icon" href="logo-sion.png">
@@ -3070,7 +3070,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Message d'invitation WhatsApp par défaut</label>
-                <textarea class="form-textarea" id="settWaMessage" rows="4" placeholder="✝ Bienvenue à la Cité des Sentinelles Sion !&#10;Vous êtes cordialement invité(e) à notre prochain culte.&#10;&#10;📅 Date : {date}&#10;📍 Lieu : {lieu}&#10;🎤 Orateur : {orateur}"></textarea>
+                <textarea class="form-textarea" id="settWaMessage" rows="4" placeholder="🕊️ CITÉ DES SENTINELLES SION 🕊️&#10;Vous êtes cordialement invité(e) à notre prochain culte.&#10;&#10;📅 Date : {date}&#10;📍 Lieu : {lieu}&#10;🎤 Orateur : {orateur}"></textarea>
                 <small style="color:var(--text-tertiary); font-size:0.75rem;">Variables disponibles : {date}, {lieu}, {orateur}, {theme}</small>
             </div>
             <div class="form-group">
@@ -3103,7 +3103,7 @@
             </div>
             <div class="form-group">
                 <label class="form-label">Texte de publication Facebook par défaut</label>
-                <textarea class="form-textarea" id="settFbPost" rows="4" placeholder="✝ CITÉ DES SENTINELLES SION ✝&#10;&#10;Vous êtes cordialement invité(e) à :{theme}&#10;📅 {date} | 📍 {lieu}&#10;&#10;Soyez les bienvenus dans la présence divine !"></textarea>
+                <textarea class="form-textarea" id="settFbPost" rows="4" placeholder="🕊️ CITÉ DES SENTINELLES SION 🕊️&#10;&#10;Vous êtes cordialement invité(e) à : {theme}&#10;📅 {date} | 📍 {lieu}&#10;&#10;Soyez les bienvenus dans la présence divine !"></textarea>
                 <small style="color:var(--text-tertiary); font-size:0.75rem;">Variables disponibles : {date}, {lieu}, {orateur}, {theme}</small>
             </div>
             <div class="form-group">
@@ -4099,7 +4099,7 @@ function buildInvitationSharePayload() {
     const place = document.getElementById('invEditPlace')?.value || 'Temple Central';
     const preacher = document.getElementById('invEditPreacher')?.value || 'Pasteur EZECHIEL EZE EL-KANA';
 
-    const plainText = `✝ CITÉ DES SENTINNELLES SION ✝\n\nVous êtes cordialement invité(e) à :\n*${title.toUpperCase()}*\n« ${theme} »\n\n📅 Date : ${date}\n📍 Lieu : ${place}\n🎤 Orateur : ${preacher}\n\nSoyez les bienvenus dans la présence divine !`;
+    const plainText = `🕊️ CITÉ DES SENTINNELLES SION 🕊️\n\nVous êtes cordialement invité(e) à :\n*${title.toUpperCase()}*\n« ${theme} »\n\n📅 Date : ${date}\n📍 Lieu : ${place}\n🎤 Orateur : ${preacher}\n\nSoyez les bienvenus dans la présence divine !\n\n— Équipe Pastorale, Cité des Sentinelles Sion`;
     const shareUrl = `${window.location.origin}${window.location.pathname}?inv=1&t=${encodeURIComponent(title)}&d=${encodeURIComponent(date)}&p=${encodeURIComponent(place)}`;
 
     return { title, theme, date, place, preacher, plainText, shareUrl };
