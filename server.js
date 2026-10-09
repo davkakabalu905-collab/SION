@@ -2,7 +2,12 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const sqlite3 = require('sqlite3').verbose();
+let sqlite3 = null;
+try {
+    sqlite3 = require('sqlite3').verbose();
+} catch (e) {
+    console.log('ℹ️ Module sqlite3 natif non chargé (mode Supabase Cloud actif) :', e.message);
+}
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const { createClient } = require('@supabase/supabase-js');
@@ -40,15 +45,18 @@ if (SUPABASE_URL && SUPABASE_KEY) {
 }
 
 // Base SQLite de secours / local
-const dbPath = path.join(__dirname, 'church_sentinelles.db');
-const db = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-        console.error('Erreur ouverture BD SQLite locale:', err.message);
-    } else {
-        console.log('📦 Base SQLite locale prête :', dbPath);
-        initSqliteDatabase();
-    }
-});
+let db = null;
+if (sqlite3) {
+    const dbPath = path.join(__dirname, 'church_sentinelles.db');
+    db = new sqlite3.Database(dbPath, (err) => {
+        if (err) {
+            console.error('Erreur ouverture BD SQLite locale:', err.message);
+        } else {
+            console.log('📦 Base SQLite locale prête :', dbPath);
+            initSqliteDatabase();
+        }
+    });
+}
 
 function initSqliteDatabase() {
     db.serialize(() => {
