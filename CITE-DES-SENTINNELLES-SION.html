@@ -243,10 +243,7 @@
         }
 
         .sidebar-nav {
-            flex: 1;
-            padding: 16px 12px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            padding: 14px 12px 4px 12px;
             display: flex;
             flex-direction: column;
             gap: 4px;
@@ -312,13 +309,17 @@
         }
 
         .sidebar-footer {
-            padding: 14px 16px;
-            border-top: 1px solid var(--border-beige);
-            background: rgba(255, 255, 255, 0.5);
+            margin: 10px 12px 20px 12px;
+            padding: 11px 13px;
+            border: 1px solid var(--border-beige);
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(17, 24, 39, 0.04);
             display: flex;
             align-items: center;
             gap: 10px;
             flex-shrink: 0;
+            transition: var(--transition);
         }
 
         .pastor-avatar {
@@ -2560,7 +2561,7 @@
                     </div>
 
                     <!-- SECTION : CONFIGURATION ÉVÉNEMENTS -->
-                    <div class="card" style="margin-bottom:20px;">
+                    <div class="card" style="margin-bottom:14px;">
                         <div class="card-header-clean">
                             <h3><i class="fa-solid fa-calendar-pen" style="color:var(--sky-primary);"></i> Paramètres des Événements</h3>
                             <button class="btn btn-outline btn-sm" onclick="openModal('settingsEventModalBackdrop')"><i class="fa-solid fa-pen"></i> Modifier</button>
@@ -2586,7 +2587,7 @@
                     </div>
 
                     <!-- SECTION : DIFFUSION WHATSAPP -->
-                    <div class="card" style="margin-bottom:20px;">
+                    <div class="card" style="margin-bottom:14px;">
                         <div class="card-header-clean">
                             <h3><i class="fa-brands fa-whatsapp" style="color:#25D366;"></i> Configuration WhatsApp</h3>
                             <button class="btn btn-outline btn-sm" onclick="openModal('settingsWaModalBackdrop')"><i class="fa-solid fa-pen"></i> Modifier</button>
@@ -2617,7 +2618,7 @@
                     </div>
 
                     <!-- SECTION : DIFFUSION FACEBOOK -->
-                    <div class="card" style="margin-bottom:20px;">
+                    <div class="card" style="margin-bottom:14px;">
                         <div class="card-header-clean">
                             <h3><i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Configuration Facebook</h3>
                             <button class="btn btn-outline btn-sm" onclick="openModal('settingsFbModalBackdrop')"><i class="fa-solid fa-pen"></i> Modifier</button>
@@ -2769,66 +2770,6 @@
 </div>
 
 
-<!-- 2. MODAL STUDIO DE DIFFUSION D'INVITATION -->
-<div class="modal-backdrop" id="shareStudioModalBackdrop" onclick="handleBackdropClick(event, 'shareStudioModalBackdrop')">
-    <div class="modal-panel" style="max-width: 580px;">
-        <div class="modal-header">
-            <h3><i class="fa-solid fa-share-nodes" style="color:var(--sky-primary);"></i> Studio de Diffusion</h3>
-            <button class="modal-close-btn" onclick="closeModal('shareStudioModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="modal-body">
-            
-            <div style="background:var(--bg-beige-input); border:1px solid var(--border-beige); border-radius:var(--radius-sm); padding:14px; margin-bottom:16px; text-align:center;">
-                <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-muted); font-weight:700;">Invitation Prête</div>
-                <div style="font-family:'Playfair Display', serif; font-size:1.25rem; font-weight:700; color:var(--text-black);" id="modalShareEventTitle">Culte d'Adoration & Louange</div>
-                <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;" id="modalShareEventTheme">« Venez et contemplons la gloire du Seigneur »</div>
-            </div>
-
-            <!-- Lien copiable -->
-            <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-link"></i> Lien Unique de Partage</label>
-                <div style="display:flex; gap:6px;">
-                    <input type="text" class="form-input" id="modalShareUrlInput" readonly>
-                    <button class="btn btn-primary btn-sm" id="btnCopyLink" onclick="copyShareUrl()"><i class="fa-solid fa-copy"></i> Copier</button>
-                </div>
-            </div>
-
-            <!-- Boutons de diffusion -->
-            <div class="form-group">
-                <label class="form-label"><i class="fa-solid fa-paper-plane"></i> Partager Directement</label>
-                <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;">
-                    <a id="btnShareWa" class="btn btn-outline-sky" target="_blank" rel="noopener noreferrer">
-                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                    </a>
-                    <a id="btnShareFb" class="btn btn-outline" target="_blank" rel="noopener noreferrer">
-                        <i class="fa-brands fa-facebook"></i> Facebook
-                    </a>
-                    <a id="btnShareTg" class="btn btn-outline-sky" target="_blank" rel="noopener noreferrer">
-                        <i class="fa-brands fa-telegram"></i> Telegram
-                    </a>
-                    <button type="button" class="btn btn-outline" onclick="downloadInvitationCardText()">
-                        <i class="fa-solid fa-file-lines"></i> Fichier
-                    </button>
-                </div>
-            </div>
-
-            <!-- QR Code -->
-            <div style="display:flex; align-items:center; gap:14px; background:var(--bg-beige-subtle); border-radius:var(--radius-sm); padding:12px; border:1px solid var(--border-beige);">
-                <div style="width:64px; height:64px; background:#fff; border-radius:6px; display:flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid var(--border-beige);">
-                    <img id="modalQrCodeImg" src="" alt="QR Code" style="width:100%; height:100%; object-fit:contain;">
-                </div>
-                <div style="font-size:0.78rem; color:var(--text-muted);">
-                    <strong style="color:var(--text-black); display:block;">QR Code de Culte</strong>
-                    Présentez ce QR Code lors des annonces pour un accès immédiat sur smartphone.
-                </div>
-            </div>
-
-        </div>
-        <div class="modal-footer">
-            <button type="button" class="btn btn-primary" onclick="closeModal('shareStudioModalBackdrop')">Terminer</button>
-        </div>
-    </div>
-</div>
 
 
 <!-- 3. MODAL NOUVEAU MEMBRE -->
