@@ -253,12 +253,7 @@
         }
 
         .nav-section-title {
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--text-tertiary);
-            padding: 12px 12px 6px;
+            display: none;
         }
 
         .nav-link {
@@ -1918,8 +1913,6 @@
         </div>
 
         <nav class="sidebar-nav">
-            <div class="nav-section-title">Gouvernance Pastorale</div>
-            
             <div class="nav-link active" data-view="view-dashboard" onclick="switchView('view-dashboard', this)">
                 <i class="fa-solid fa-chart-pie"></i>
                 <span>Tableau de Bord</span>
@@ -1927,21 +1920,8 @@
 
             <div class="nav-link" data-view="view-events" onclick="switchView('view-events', this)">
                 <i class="fa-solid fa-calendar-days"></i>
-                <span>Événements & Montage</span>
+                <span>Événements & Cultes</span>
                 <span class="nav-badge" id="sidebarEventsBadge">0</span>
-            </div>
-
-            <div class="nav-link" data-view="view-prayers" onclick="switchView('view-prayers', this)">
-                <i class="fa-solid fa-hands-praying"></i>
-                <span>Programmes de Prière</span>
-            </div>
-
-            <div class="nav-section-title">Communauté & Fidélisation</div>
-
-            <div class="nav-link" data-view="view-invitations" onclick="switchView('view-invitations', this)">
-                <i class="fa-solid fa-envelope-open-text"></i>
-                <span>Invitations & Partage</span>
-                <span class="nav-badge" id="sidebarInvBadge">0</span>
             </div>
 
             <div class="nav-link" data-view="view-members" onclick="switchView('view-members', this)">
@@ -1949,18 +1929,14 @@
                 <span>Membres & Fidèles</span>
             </div>
 
-            <div class="nav-section-title">Gestion & Intendance</div>
-
             <div class="nav-link" data-view="view-finance" onclick="switchView('view-finance', this)">
                 <i class="fa-solid fa-wallet"></i>
                 <span>Finances & Dîmes</span>
             </div>
 
-            <div class="nav-section-title">Configuration</div>
-
             <div class="nav-link" id="navSettings" data-view="view-settings" onclick="switchView('view-settings', this)">
                 <i class="fa-solid fa-sliders"></i>
-                <span>Paramètres &amp; Diffusion</span>
+                <span>Paramètres</span>
             </div>
         </nav>
 
@@ -2051,8 +2027,7 @@
                         </div>
                         </div>
                         <div class="page-actions">
-                            <button class="btn btn-outline btn-sm" onclick="openEventModal()"><i class="fa-solid fa-plus"></i> Nouvel Événement</button>
-                            <button class="btn btn-primary btn-sm" onclick="openShareStudioModal()"><i class="fa-solid fa-share-nodes"></i> Diffuser Invitation</button>
+                            <button class="btn btn-primary btn-sm" onclick="openEventModal()"><i class="fa-solid fa-plus"></i> Nouvel Événement</button>
                         </div>
                     </div>
 
@@ -2076,14 +2051,7 @@
                             <div class="kpi-trend"><span>0 culte planifié</span></div>
                         </div>
 
-                        <div class="kpi-card">
-                            <div class="kpi-top">
-                                <span class="kpi-label">Invitations Diffusées</span>
-                                <div class="kpi-icon-box"><i class="fa-solid fa-paper-plane"></i></div>
-                            </div>
-                            <div class="kpi-value" id="kpiInvitations">0</div>
-                            <div class="kpi-trend"><span class="trend-highlight">0 %</span> confirmées</div>
-                        </div>
+
 
                         <div class="kpi-card">
                             <div class="kpi-top">
@@ -2131,51 +2099,13 @@
                             </div>
                         </div>
 
-                        <!-- Chaîne de Prière Active (Compteurs à 0) -->
-                        <div class="card">
-                            <div class="card-header-clean">
-                                <h3><i class="fa-solid fa-fire"></i> Prière en Cours</h3>
-                                <span class="badge badge-sky" id="dashPrayerDaysBadge">Jour 0 / 0</span>
-                            </div>
 
-                            <h4 style="font-size:1.05rem; margin-bottom:4px; color:var(--text-black);" id="dashPrayerTitle">Chaîne d'Intercession Sentinelles</h4>
-                            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;" id="dashPrayerGoal">Sujet : Restauration intégrale des foyers et réveil de la jeunesse.</p>
-
-                            <div style="margin-bottom:6px; display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
-                                <span style="color:var(--text-muted);">Progression</span>
-                                <span style="color:var(--sky-dark);" id="dashPrayerPercentText">0 %</span>
-                            </div>
-                            <div class="custom-progress" style="margin-bottom:16px;">
-                                <div class="progress-bar-fill" id="dashPrayerProgressBar" style="width: 0%;"></div>
-                            </div>
-
-                            <div style="background:var(--bg-beige-input); border:1px solid var(--border-beige); border-radius:var(--radius-sm); padding:10px 12px; display:flex; align-items:center; justify-content:space-between;">
-                                <span style="font-size:0.8rem; color:var(--text-black); font-weight:600;"><i class="fa-solid fa-users" style="color:var(--sky-primary);"></i> <span id="dashPrayerCountSpan">0</span> priant</span>
-                                <button class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.75rem;" onclick="incrementFirstPrayer()"><i class="fa-solid fa-hands-praying"></i> Prier (+1)</button>
-                            </div>
-                        </div>
 
                     </div>
 
-                    <!-- Graphique & Actions Rapides -->
+                    <!-- Actions Rapides -->
                     <div class="grid-2col">
-                        <!-- Graphique invitations (À 0) -->
-                        <div class="card">
-                            <div class="card-header-clean">
-                                <h3><i class="fa-solid fa-chart-column"></i> Invitations des 7 derniers jours</h3>
-                                <span class="badge badge-beige">Initialisé à 0</span>
-                            </div>
-                            
-                            <div class="chart-pure" id="dashChartBars">
-                                <!-- Rempli dynamiquement -->
-                            </div>
-
-                            <div class="chart-legend-row">
-                                <span><span class="legend-indicator" style="background:var(--sky-primary);"></span> Confirmées</span>
-                                <span><span class="legend-indicator" style="background:#7dd3fc;"></span> Envoyées</span>
-                                <span><span class="legend-indicator" style="background:var(--border-beige-strong);"></span> En attente</span>
-                            </div>
-                        </div>
+                        <div style="display:none;" id="dashChartBars"></div>
 
                         <!-- Actions Rapides -->
                         <div class="card">
@@ -2186,26 +2116,20 @@
                             <div class="quick-grid">
                                 <div class="quick-action-item" onclick="openEventModal()">
                                     <div class="qa-icon-circle"><i class="fa-solid fa-calendar-plus"></i></div>
-                                    <div class="qa-heading">Planifier Culte</div>
+                                    <div class="qa-heading">Planifier un Culte</div>
                                     <div class="qa-sub">Créer un culte ou une veillée.</div>
-                                </div>
-
-                                <div class="quick-action-item" onclick="openShareStudioModal()">
-                                    <div class="qa-icon-circle"><i class="fa-solid fa-envelope"></i></div>
-                                    <div class="qa-heading">Carte Divine</div>
-                                    <div class="qa-sub">Concevoir une invitation.</div>
                                 </div>
 
                                 <div class="quick-action-item" onclick="openMemberModal()">
                                     <div class="qa-icon-circle"><i class="fa-solid fa-user-plus"></i></div>
-                                    <div class="qa-heading">Nouveau Fidèle</div>
-                                    <div class="qa-sub">Inscrire un membre.</div>
+                                    <div class="qa-heading">Ajouter un Fidèle</div>
+                                    <div class="qa-sub">Enregistrer un nouveau membre.</div>
                                 </div>
 
                                 <div class="quick-action-item" onclick="openFinanceModal()">
                                     <div class="qa-icon-circle"><i class="fa-solid fa-receipt"></i></div>
-                                    <div class="qa-heading">Encaisser Dîme</div>
-                                    <div class="qa-sub">Comptabiliser une offrande.</div>
+                                    <div class="qa-heading">Enregistrer une Dîme</div>
+                                    <div class="qa-sub">Saisir une offrande ou dîme en FC.</div>
                                 </div>
                             </div>
                         </div>
@@ -2280,7 +2204,7 @@
                 <!-- ------------------------------------------------------------------
                      PAGE 3 : PROGRAMMES DE PRIÈRE
                      ------------------------------------------------------------------ -->
-                <section class="view-section" id="view-prayers">
+                <section class="view-section" id="view-prayers" style="display:none;">
                     <div class="page-header">
                         <div class="page-title-group">
                             <h1>Intercession & Chaînes de Prière</h1>
@@ -2300,7 +2224,7 @@
                 <!-- ------------------------------------------------------------------
                      PAGE 4 : INVITATIONS & STUDIO DE PARTAGE
                      ------------------------------------------------------------------ -->
-                <section class="view-section" id="view-invitations">
+                <section class="view-section" id="view-invitations" style="display:none;">
                     <div class="page-header">
                         <div class="page-title-group">
                             <h1>Studio d'Invitations & Diffusion</h1>
