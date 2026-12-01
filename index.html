@@ -129,7 +129,8 @@
         .app-layout {
             display: flex;
             height: 100vh;
-            width: 100vw;
+            height: 100dvh;
+            width: 100%;
             position: relative;
             overflow: hidden;
         }
@@ -155,7 +156,8 @@
         .sidebar {
             width: var(--sidebar-width);
             height: 100vh;
-            max-height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh;
             background: var(--bg-beige-subtle);
             color: var(--text-dark);
             display: flex;
@@ -166,9 +168,21 @@
             position: sticky;
             top: 0;
             left: 0;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            overflow: hidden;
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sidebar-scroll-area {
+            flex: 1 1 0%;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+            padding-bottom: env(safe-area-inset-bottom, 8px);
         }
 
         .sidebar-brand {
@@ -256,7 +270,7 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
-            flex: 1;
+            flex: 1 0 auto;
         }
 
         .nav-link {
@@ -323,6 +337,7 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .sidebar-pwa-card p {
@@ -413,10 +428,12 @@
             flex-direction: column;
             min-width: 0;
             height: 100vh;
-            max-height: 100vh;
+            height: 100dvh;
+            max-height: 100dvh;
             background: var(--bg-page);
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
         }
 
         .topbar {
@@ -1164,12 +1181,13 @@
            ========================================================================== */
         .form-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 14px;
         }
 
         .form-group {
             margin-bottom: 14px;
+            min-width: 0;
         }
 
         .form-group.full {
@@ -1186,6 +1204,8 @@
 
         .form-input, .form-select, .form-textarea {
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
             padding: 9px 12px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-beige);
@@ -1220,7 +1240,7 @@
             padding: 16px;
             opacity: 0;
             pointer-events: none;
-            overflow-y: auto;
+            overflow: hidden;
             transition: opacity 0.2s ease;
         }
 
@@ -1233,18 +1253,30 @@
             background: #ffffff;
             border-radius: var(--radius-lg);
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             box-shadow: var(--shadow-modal);
             border: 1px solid var(--border-beige);
-            max-height: 90vh;
+            max-height: 92vh;
+            max-height: 92dvh;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
             transform: translateY(12px) scale(0.98);
             transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .modal-panel-lg {
-            max-width: 680px;
+            max-width: 780px;
+        }
+
+        .modal-panel > form {
+            display: flex;
+            flex-direction: column;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            margin: 0;
         }
 
         .modal-backdrop.open .modal-panel {
@@ -1257,6 +1289,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 10px;
             flex-shrink: 0;
         }
 
@@ -1266,6 +1299,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            min-width: 0;
         }
 
         .modal-close-btn {
@@ -1279,13 +1313,18 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
         .modal-body {
             padding: 20px;
             overflow-y: auto;
+            overflow-x: hidden;
             -webkit-overflow-scrolling: touch;
-            flex: 1;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+            flex: 1 1 auto;
+            min-height: 0;
         }
 
         .modal-footer {
@@ -1294,6 +1333,7 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
+            flex-wrap: wrap;
             gap: 8px;
             background: var(--bg-beige-subtle);
             border-radius: 0 0 var(--radius-lg) var(--radius-lg);
@@ -1317,10 +1357,11 @@
 
         .team-checkbox-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr));
             gap: 8px;
-            max-height: 135px;
+            max-height: 150px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding: 8px;
             background: var(--bg-beige-subtle);
             border: 1px solid var(--border-beige);
@@ -1338,6 +1379,8 @@
             padding: 5px 8px;
             border-radius: var(--radius-xs);
             border: 1px solid var(--border-beige);
+            min-width: 0;
+            overflow: hidden;
         }
 
         .task-item-row {
@@ -1349,6 +1392,12 @@
             border: 1px solid var(--border-beige);
             border-radius: var(--radius-xs);
             margin-bottom: 6px;
+            min-width: 0;
+        }
+
+        .task-item-row span {
+            min-width: 0;
+            word-break: break-word;
         }
 
         .task-item-row span.done {
@@ -1480,7 +1529,9 @@
                 left: 0;
                 top: 0;
                 bottom: 0;
-                width: 280px;
+                height: auto;
+                max-height: 100dvh;
+                width: min(286px, 86vw);
                 transform: translateX(-100%);
                 box-shadow: 10px 0 30px rgba(17, 24, 39, 0.15);
             }
@@ -1498,8 +1549,19 @@
             .grid-dashboard-kpi { grid-template-columns: 1fr; gap: 12px; }
             .grid-projects { grid-template-columns: 1fr; }
             .quick-grid { grid-template-columns: 1fr; }
-            .form-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; gap: 10px; }
             .form-group.full { grid-column: span 1; }
+            .modal-backdrop { padding: 10px; }
+            .modal-panel {
+                max-width: 100%;
+                max-height: calc(100vh - 20px);
+                max-height: calc(100dvh - 20px);
+                border-radius: var(--radius-md);
+            }
+            .modal-header { padding: 13px 16px; }
+            .modal-header h3 { font-size: 1.02rem; }
+            .modal-body { padding: 14px 16px; }
+            .modal-footer { padding: 12px 16px; border-radius: 0 0 var(--radius-md) var(--radius-md); }
             .toast-shelf { left: 14px; right: 14px; bottom: 14px; }
             .toast-item { min-width: 0; width: 100%; }
         }
@@ -1576,58 +1638,60 @@
             </button>
         </div>
 
-        <nav class="sidebar-nav">
-            <div class="nav-link active" data-view="view-dashboard" onclick="switchView('view-dashboard', this)">
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Tableau de Bord</span>
+        <div class="sidebar-scroll-area">
+            <nav class="sidebar-nav">
+                <div class="nav-link active" data-view="view-dashboard" onclick="switchView('view-dashboard', this)">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Tableau de Bord</span>
+                </div>
+
+                <div class="nav-link" data-view="view-projects" onclick="switchView('view-projects', this)">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>Projets</span>
+                    <span class="nav-badge" id="sidebarProjectsBadge">0</span>
+                </div>
+
+                <div class="nav-link" data-view="view-members" id="navMembers" onclick="switchView('view-members', this)">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Membres</span>
+                    <span class="nav-badge" id="sidebarMembersBadge">0</span>
+                </div>
+
+                <div class="nav-link" data-view="view-finance" id="navFinance" onclick="switchView('view-finance', this)">
+                    <i class="fa-solid fa-wallet"></i>
+                    <span>Finances</span>
+                </div>
+
+                <div class="nav-link" data-view="view-users" id="navUsers" onclick="switchView('view-users', this)" style="display:none;">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>Utilisateurs</span>
+                    <span class="nav-badge" id="sidebarUsersBadge">0</span>
+                </div>
+
+                <div class="nav-link" id="navSettings" data-view="view-settings" onclick="switchView('view-settings', this)">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Paramètres</span>
+                </div>
+            </nav>
+
+            <!-- Carte d'installation PWA -->
+            <div class="sidebar-pwa-card" id="sidebarPwaInstallCard">
+                <p><i class="fa-solid fa-mobile-screen-button"></i> Installer l'application sur cet appareil pour un accès rapide hors-ligne.</p>
+                <button type="button" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">
+                    <i class="fa-solid fa-download"></i> Installer la PWA
+                </button>
             </div>
 
-            <div class="nav-link" data-view="view-projects" onclick="switchView('view-projects', this)">
-                <i class="fa-solid fa-diagram-project"></i>
-                <span>Projets</span>
-                <span class="nav-badge" id="sidebarProjectsBadge">0</span>
+            <div class="sidebar-footer">
+                <div class="user-avatar-circle" id="sidebarUserAvatar">AP</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebarUserName">Administrateur</div>
+                    <div class="user-role" id="sidebarUserRole">Gestionnaire</div>
+                </div>
+                <button class="btn btn-ghost btn-icon-only btn-sm" onclick="handleLogout()" title="Se déconnecter" style="color:var(--text-muted);">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
             </div>
-
-            <div class="nav-link" data-view="view-members" id="navMembers" onclick="switchView('view-members', this)">
-                <i class="fa-solid fa-users"></i>
-                <span>Membres</span>
-                <span class="nav-badge" id="sidebarMembersBadge">0</span>
-            </div>
-
-            <div class="nav-link" data-view="view-finance" id="navFinance" onclick="switchView('view-finance', this)">
-                <i class="fa-solid fa-wallet"></i>
-                <span>Finances</span>
-            </div>
-
-            <div class="nav-link" data-view="view-users" id="navUsers" onclick="switchView('view-users', this)" style="display:none;">
-                <i class="fa-solid fa-user-shield"></i>
-                <span>Utilisateurs</span>
-                <span class="nav-badge" id="sidebarUsersBadge">0</span>
-            </div>
-
-            <div class="nav-link" id="navSettings" data-view="view-settings" onclick="switchView('view-settings', this)">
-                <i class="fa-solid fa-sliders"></i>
-                <span>Paramètres</span>
-            </div>
-        </nav>
-
-        <!-- Carte d'installation PWA -->
-        <div class="sidebar-pwa-card" id="sidebarPwaInstallCard">
-            <p><i class="fa-solid fa-mobile-screen-button"></i> Installer l'application sur cet appareil pour un accès rapide hors-ligne.</p>
-            <button type="button" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">
-                <i class="fa-solid fa-download"></i> Installer la PWA
-            </button>
-        </div>
-
-        <div class="sidebar-footer">
-            <div class="user-avatar-circle" id="sidebarUserAvatar">AP</div>
-            <div class="user-info">
-                <div class="user-name" id="sidebarUserName">Administrateur</div>
-                <div class="user-role" id="sidebarUserRole">Gestionnaire</div>
-            </div>
-            <button class="btn btn-ghost btn-icon-only btn-sm" onclick="handleLogout()" title="Se déconnecter" style="color:var(--text-muted);">
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            </button>
         </div>
     </aside>
 
@@ -2282,9 +2346,9 @@
                 </div>
 
                 <div class="form-section-header"><i class="fa-solid fa-list-check"></i> Tâches / Jalons du Projet</div>
-                <div style="display:flex; gap:8px; margin-bottom:10px;">
-                    <input type="text" class="form-input" id="mProjNewTaskInput" placeholder="Ajouter une tâche ou un jalon...">
-                    <button type="button" class="btn btn-outline-sky btn-sm" onclick="addTempProjectTask()"><i class="fa-solid fa-plus"></i></button>
+                <div style="display:flex; gap:8px; margin-bottom:10px; align-items:stretch;">
+                    <input type="text" class="form-input" id="mProjNewTaskInput" placeholder="Ajouter une tâche ou un jalon..." style="flex:1; min-width:0;">
+                    <button type="button" class="btn btn-outline-sky btn-sm" onclick="addTempProjectTask()" style="flex-shrink:0;"><i class="fa-solid fa-plus"></i></button>
                 </div>
                 <div id="mProjTasksContainer"></div>
             </div>
@@ -2800,6 +2864,18 @@ function isSbMissingColumn(err) {
     return err.code === '42703' || err.code === 'PGRST204' || msg.includes('could not find the') || msg.includes('column');
 }
 
+function formatSupabaseError(err, tableName = '') {
+    if (!err) return 'Erreur Supabase inconnue.';
+    const msg = (err.message || '').toLowerCase();
+    if (err.code === '42501' || msg.includes('permission denied') || msg.includes('row-level security')) {
+        return `Permission refusée sur Supabase (${tableName || 'table'}) : exécutez le script supabase_schema.sql mis à jour dans Supabase > SQL Editor.`;
+    }
+    if (isSbMissingTable(err)) {
+        return `Table Supabase "${tableName}" introuvable : exécutez supabase_schema.sql dans Supabase > SQL Editor.`;
+    }
+    return err.message || 'Erreur Supabase.';
+}
+
 async function ensureDefaultAdminInSupabase() {
     if (!supabaseClient) return;
     try {
@@ -2914,7 +2990,8 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const pass = (body?.password || '').trim();
             if (!cleanName || !pass) return { __apiError: 'Le nom et le mot de passe sont obligatoires.' };
 
-            const { data: dup } = await sb.from('users').select('id').ilike('name', cleanName).limit(1);
+            const { data: dup, error: dupErr } = await sb.from('users').select('id').ilike('name', cleanName).limit(1);
+            if (dupErr) return { __apiError: formatSupabaseError(dupErr, 'users') };
             if (dup && dup.length > 0) return { __apiError: 'Un utilisateur avec ce nom existe déjà.' };
 
             const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
@@ -2929,7 +3006,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                 avatar: initials
             }]).select('id, email, name, role, avatar, created_at');
 
-            if (error) return { __apiError: error.message };
+            if (error) return { __apiError: formatSupabaseError(error, 'users') };
             return data && data[0];
         }
         if (method === 'PUT' && idParam) {
@@ -2942,12 +3019,12 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             if (body?.password && body.password.trim()) updates.password = hashPasswordClient(body.password.trim());
 
             const { data, error } = await sb.from('users').update(updates).eq('id', idParam).select('id, email, name, role, avatar, created_at');
-            if (error) return { __apiError: error.message };
+            if (error) return { __apiError: formatSupabaseError(error, 'users') };
             return (data && data[0]) || { success: true };
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('users').delete().eq('id', idParam);
-            return error ? { __apiError: error.message } : { success: true };
+            return error ? { __apiError: formatSupabaseError(error, 'users') } : { success: true };
         }
     }
 

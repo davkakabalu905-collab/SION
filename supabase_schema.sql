@@ -92,6 +92,13 @@ CREATE TABLE IF NOT EXISTS app_settings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Permissions d'accès API Supabase (rôles anon & authenticated)
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+    users, projects, member_groups, members, finances, app_settings
+    TO anon, authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+
 -- Sécurité RLS (Row Level Security)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
@@ -107,9 +114,9 @@ DROP POLICY IF EXISTS "Service Full Access Members" ON members;
 DROP POLICY IF EXISTS "Service Full Access Finances" ON finances;
 DROP POLICY IF EXISTS "Service Full Access Settings" ON app_settings;
 
-CREATE POLICY "Service Full Access Users" ON users FOR ALL USING (true);
-CREATE POLICY "Service Full Access Projects" ON projects FOR ALL USING (true);
-CREATE POLICY "Service Full Access Member Groups" ON member_groups FOR ALL USING (true);
-CREATE POLICY "Service Full Access Members" ON members FOR ALL USING (true);
-CREATE POLICY "Service Full Access Finances" ON finances FOR ALL USING (true);
-CREATE POLICY "Service Full Access Settings" ON app_settings FOR ALL USING (true);
+CREATE POLICY "Service Full Access Users" ON users FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Service Full Access Projects" ON projects FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Service Full Access Member Groups" ON member_groups FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Service Full Access Members" ON members FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Service Full Access Finances" ON finances FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Service Full Access Settings" ON app_settings FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
