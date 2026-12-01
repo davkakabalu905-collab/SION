@@ -1,105 +1,115 @@
 -- =========================================================
--- CITÉ DES SENTINELLES SION — STRUCTURE DE BASE DE DONNÉES SUPABASE
+-- GESTIONPRO PWA — STRUCTURE DE BASE DE DONNÉES SUPABASE
+-- Projets, Membres, Groupes & Bergers, Finances & Utilisateurs
 -- Copiez-collez ce script dans : Supabase > SQL Editor > Run
 -- =========================================================
 
--- 1. Table Utilisateurs Pastoraux
+-- 1. Table Utilisateurs / Accès & Rôles
 CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     name TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'Pasteur',
-    avatar TEXT DEFAULT 'EE',
+    role TEXT NOT NULL DEFAULT 'Administrateur',
+    avatar TEXT DEFAULT 'AD',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 2. Table Événements & Cultes
-CREATE TABLE IF NOT EXISTS events (
-    id BIGSERIAL PRIMARY KEY,
-    type TEXT NOT NULL,
-    theme TEXT NOT NULL,
-    date TEXT NOT NULL,
-    raw_date TEXT,
-    time TEXT NOT NULL,
-    preacher TEXT NOT NULL,
-    place TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Confirmé',
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- 3. Table Timeline Liturgique
-CREATE TABLE IF NOT EXISTS timeline (
-    id BIGSERIAL PRIMARY KEY,
-    time TEXT NOT NULL,
-    duration TEXT NOT NULL,
-    title TEXT NOT NULL,
-    meta TEXT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- 4. Table Chaînes de Prière
-CREATE TABLE IF NOT EXISTS prayers (
+-- 2. Table Projets
+CREATE TABLE IF NOT EXISTS projects (
     id BIGSERIAL PRIMARY KEY,
     title TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    category TEXT DEFAULT 'Opérationnel',
+    status TEXT NOT NULL DEFAULT 'En cours',
+    priority TEXT NOT NULL DEFAULT 'Moyenne',
+    budget NUMERIC DEFAULT 0,
     progress INTEGER DEFAULT 0,
-    days TEXT NOT NULL,
-    goal TEXT NOT NULL,
-    participants INTEGER DEFAULT 0,
-    icon TEXT DEFAULT 'fa-solid fa-fire',
+    lead_name TEXT DEFAULT '',
+    team_members JSONB DEFAULT '[]'::jsonb,
+    tasks JSONB DEFAULT '[]'::jsonb,
+    start_date TEXT DEFAULT '',
+    deadline TEXT DEFAULT '',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 5. Table Membres & Sentinelles
+-- 3. Table Groupes de Membres & Bergers Assignés
+CREATE TABLE IF NOT EXISTS member_groups (
+    id BIGSERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    shepherd_name TEXT DEFAULT '',
+    shepherd_user_id BIGINT,
+    category TEXT DEFAULT 'Cellule / Église',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 4. Table Membres & Équipe (avec groupe & berger)
 CREATE TABLE IF NOT EXISTS members (
     id BIGSERIAL PRIMARY KEY,
     name TEXT NOT NULL,
-    contact TEXT NOT NULL,
+    contact TEXT NOT NULL DEFAULT '',
+    email TEXT DEFAULT '',
     status TEXT NOT NULL DEFAULT 'Actif',
-    role TEXT NOT NULL DEFAULT 'Sentinelle',
-    avatar TEXT,
-    joined TEXT,
+    role TEXT NOT NULL DEFAULT 'Membre d''église',
+    department TEXT DEFAULT 'Général',
+    group_id BIGINT,
+    group_name TEXT DEFAULT '',
+    shepherd_name TEXT DEFAULT '',
+    avatar TEXT DEFAULT '',
+    joined TEXT DEFAULT '',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 6. Table Finances & Dîmes
+ALTER TABLE members ADD COLUMN IF NOT EXISTS email TEXT DEFAULT '';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS department TEXT DEFAULT 'Général';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS group_id BIGINT;
+ALTER TABLE members ADD COLUMN IF NOT EXISTS group_name TEXT DEFAULT '';
+ALTER TABLE members ADD COLUMN IF NOT EXISTS shepherd_name TEXT DEFAULT '';
+
+-- 5. Table Finances & Trésorerie (avec liaison Projet)
 CREATE TABLE IF NOT EXISTS finances (
     id BIGSERIAL PRIMARY KEY,
-    type TEXT NOT NULL,
-    amount NUMERIC NOT NULL,
+    type TEXT NOT NULL DEFAULT 'Entrée',
+    amount NUMERIC NOT NULL DEFAULT 0,
     label TEXT NOT NULL,
+    cat TEXT DEFAULT 'Général',
+    project_id BIGINT,
+    project_name TEXT DEFAULT '',
     date TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'Validé',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 7. Table Invitations & Messages
-CREATE TABLE IF NOT EXISTS invitations (
-    id BIGSERIAL PRIMARY KEY,
-    name TEXT NOT NULL,
-    contact TEXT NOT NULL,
-    channel TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'Envoyé',
-    date TEXT NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
+ALTER TABLE finances ADD COLUMN IF NOT EXISTS cat TEXT DEFAULT 'Général';
+ALTER TABLE finances ADD COLUMN IF NOT EXISTS project_id BIGINT;
+ALTER TABLE finances ADD COLUMN IF NOT EXISTS project_name TEXT DEFAULT '';
+
+-- 6. Table Paramètres Globaux (Nom d'organisation, Devise)
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Désactivation du RLS ou politiques d'accès pour les tables
+-- Sécurité RLS (Row Level Security)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
-ALTER TABLE events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE timeline ENABLE ROW LEVEL SECURITY;
-ALTER TABLE prayers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE member_groups ENABLE ROW LEVEL SECURITY;
 ALTER TABLE members ENABLE ROW LEVEL SECURITY;
 ALTER TABLE finances ENABLE ROW LEVEL SECURITY;
-ALTER TABLE invitations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Public Read Events" ON events FOR SELECT USING (true);
-CREATE POLICY "Public Read Timeline" ON timeline FOR SELECT USING (true);
-CREATE POLICY "Public Read Prayers" ON prayers FOR SELECT USING (true);
-CREATE POLICY "Service Full Access Events" ON events FOR ALL USING (true);
-CREATE POLICY "Service Full Access Timeline" ON timeline FOR ALL USING (true);
-CREATE POLICY "Service Full Access Prayers" ON prayers FOR ALL USING (true);
+DROP POLICY IF EXISTS "Service Full Access Users" ON users;
+DROP POLICY IF EXISTS "Service Full Access Projects" ON projects;
+DROP POLICY IF EXISTS "Service Full Access Member Groups" ON member_groups;
+DROP POLICY IF EXISTS "Service Full Access Members" ON members;
+DROP POLICY IF EXISTS "Service Full Access Finances" ON finances;
+DROP POLICY IF EXISTS "Service Full Access Settings" ON app_settings;
+
+CREATE POLICY "Service Full Access Users" ON users FOR ALL USING (true);
+CREATE POLICY "Service Full Access Projects" ON projects FOR ALL USING (true);
+CREATE POLICY "Service Full Access Member Groups" ON member_groups FOR ALL USING (true);
 CREATE POLICY "Service Full Access Members" ON members FOR ALL USING (true);
 CREATE POLICY "Service Full Access Finances" ON finances FOR ALL USING (true);
-CREATE POLICY "Service Full Access Invitations" ON invitations FOR ALL USING (true);
-CREATE POLICY "Service Full Access Users" ON users FOR ALL USING (true);
+CREATE POLICY "Service Full Access Settings" ON app_settings FOR ALL USING (true);
