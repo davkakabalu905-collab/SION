@@ -1802,6 +1802,11 @@
                     <i class="fa-solid fa-sliders"></i>
                     <span>Paramètres</span>
                 </div>
+
+                <div class="nav-link" id="navHelpGuide" onclick="openHelpGuideModal()">
+                    <i class="fa-solid fa-circle-question"></i>
+                    <span>Aide d'utilisation</span>
+                </div>
             </nav>
 
             <!-- Carte d'installation PWA -->
@@ -2319,6 +2324,9 @@
                             <p>Configurez l'organisation, choisissez la devise et gérez l'installation hors-ligne de la PWA.</p>
                         </div>
                         <div class="page-actions">
+                            <button type="button" class="btn btn-outline-sky btn-sm" onclick="openHelpGuideModal()">
+                                <i class="fa-solid fa-circle-question"></i> Aide par Profil
+                            </button>
                             <button type="button" class="btn btn-outline btn-sm" id="settingsThemeBtn" onclick="toggleTheme()">
                                 <i class="fa-solid fa-moon"></i> Mode Sombre
                             </button>
@@ -2955,6 +2963,31 @@
                 <button type="submit" class="btn btn-whatsapp"><i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- MODAL AIDE D'UTILISATION PAR PROFIL -->
+<div class="modal-backdrop" id="helpGuideModalBackdrop" onclick="handleBackdropClick(event, 'helpGuideModalBackdrop')">
+    <div class="modal-panel modal-panel-lg">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-circle-question" style="color:var(--sky-primary);"></i> Aide d'utilisation par Profil</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('helpGuideModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div id="helpCurrentProfileBanner" class="project-meta-strip" style="margin-bottom:14px; background:var(--sky-light); border-color:var(--sky-border); color:var(--sky-text); justify-content:space-between;"></div>
+
+            <div class="tab-bar" style="margin-bottom:14px;">
+                <button type="button" class="tab-btn" id="helpTabBtn-shepherd" onclick="switchHelpProfileTab('shepherd')"><i class="fa-solid fa-people-roof"></i> Berger</button>
+                <button type="button" class="tab-btn" id="helpTabBtn-admin" onclick="switchHelpProfileTab('admin')"><i class="fa-solid fa-user-shield"></i> Administrateur</button>
+                <button type="button" class="tab-btn" id="helpTabBtn-finance" onclick="switchHelpProfileTab('finance')"><i class="fa-solid fa-wallet"></i> Finances</button>
+                <button type="button" class="tab-btn" id="helpTabBtn-member" onclick="switchHelpProfileTab('member')"><i class="fa-solid fa-church"></i> Membre</button>
+            </div>
+
+            <div id="helpGuideContentBox" style="display:flex; flex-direction:column; gap:12px; font-size:0.86rem; line-height:1.55;"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('helpGuideModalBackdrop')">Compris</button>
+        </div>
     </div>
 </div>
 
@@ -5719,6 +5752,85 @@ function handleConfirmBackdropClick(e) {
     if (e.target && e.target.id === 'confirmActionModalBackdrop') {
         resolveConfirmModal(false);
     }
+}
+
+/* ==========================================================================
+   AIDE D'UTILISATION PAR PROFIL
+   ========================================================================== */
+const PROFILE_HELP_GUIDES = {
+    shepherd: {
+        title: 'Profil Berger — Suivi des Fidèles & WhatsApp',
+        intro: 'En tant que Berger, vous gérez le suivi pastoral des fidèles qui vous sont confiés par l\'Administrateur et vous communiquez directement avec eux.',
+        steps: [
+            { icon: 'fa-solid fa-chart-pie', title: '1. Votre Tableau de Bord (Mon Espace Berger)', text: 'Dès la connexion, vous voyez la carte « Mon Espace Berger — Mes Fidèles Confiés » avec la liste de vos fidèles, leurs numéros et un bouton direct pour leur écrire.' },
+            { icon: 'fa-solid fa-users', title: '2. Gérer vos fidèles (Menu Membres)', text: 'La page Membres filtre automatiquement sur « ★ Mes Groupes (Berger) ». Vous pouvez ajouter un fidèle dans votre groupe ou mettre à jour son téléphone et son statut.' },
+            { icon: 'fa-brands fa-whatsapp', title: '3. Envoyer un message WhatsApp direct', text: 'Cliquez sur le bouton vert WhatsApp / Écrire à côté d\'un fidèle, choisissez un modèle rapide ou rédigez votre message, puis cliquez sur « Envoyer sur WhatsApp ». Si le numéro commence par 0, +243 est ajouté automatiquement.' },
+            { icon: 'fa-solid fa-hand-holding-dollar', title: '4. Contributions Projets ($ / FC)', text: 'Dans Projets, vous pouvez consulter l\'avancement et enregistrer des contributions en Dollar (USD) ou en Franc Congolais (FC) via « Contribuer ($ / FC) ».' }
+        ]
+    },
+    admin: {
+        title: 'Profil Administrateur (Utilisateur Principal)',
+        intro: 'Vous avez un accès complet à toute la plateforme : projets, membres, groupes, finances, création d\'utilisateurs et paramètres.',
+        steps: [
+            { icon: 'fa-solid fa-user-plus', title: '1. Créer des comptes (Menu Utilisateurs)', text: 'Créez des comptes avec Nom + Mot de passe (sans e-mail) et attribuez un rôle : Administrateur, Chargé des Finances, Berger ou Membre d\'église.' },
+            { icon: 'fa-solid fa-people-roof', title: '2. Nommer un Berger & lui confier des fidèles', text: 'Lors de la création ou modification d\'un Berger dans Utilisateurs, cochez les fidèles à lui confier dans « Confier des fidèles / membres à ce Berger ». Vous pouvez aussi gérer les groupes dans Membres → Groupes & Bergers.' },
+            { icon: 'fa-solid fa-diagram-project', title: '3. Créer des Projets & suivre les contributions', text: 'Créez des projets avec budget, tâches, équipe et suivez les contributions en USD ($) et en FC via « Contribuer ($ / FC) ».' },
+            { icon: 'fa-solid fa-shield-halved', title: '4. Sécurité & Thème', text: 'Toute suppression demande une confirmation pour éviter les erreurs. Le bouton Sombre / Clair en haut permet de changer de thème à tout moment.' }
+        ]
+    },
+    finance: {
+        title: 'Profil Chargé des Finances',
+        intro: 'Vous pilotez la trésorerie, les entrées, les dépenses et les budgets des projets.',
+        steps: [
+            { icon: 'fa-solid fa-wallet', title: '1. Enregistrer entrées & sorties (Menu Finances)', text: 'Cliquez sur « Nouvelle Opération » pour saisir une entrée ou une dépense, l\'associer à un projet et suivre la jauge de consommation budgétaire.' },
+            { icon: 'fa-solid fa-hand-holding-dollar', title: '2. Contributions en USD ou FC (Menu Projets)', text: 'Cliquez sur « Contribuer ($ / FC) » sur un projet pour enregistrer les dons par personne en Dollar (USD) ou en Franc Congolais (FC).' },
+            { icon: 'fa-solid fa-file-csv', title: '3. Export comptable CSV', text: 'Utilisez « Exporter CSV » dans Finances pour télécharger le journal complet des opérations.' }
+        ]
+    },
+    member: {
+        title: 'Profil Membre d\'église',
+        intro: 'Vous consultez les projets, vos contributions, votre groupe et le nom de votre Berger responsable.',
+        steps: [
+            { icon: 'fa-solid fa-diagram-project', title: '1. Suivre les Projets & Contribuer', text: 'Consultez l\'avancement des projets et enregistrez ou consultez les contributions en USD ($) ou FC via « Contribuer ($ / FC) ».' },
+            { icon: 'fa-solid fa-people-roof', title: '2. Votre Groupe & Berger (Menu Membres)', text: 'Consultez votre rattachement à votre cellule/groupe et le Berger responsable.' },
+            { icon: 'fa-solid fa-moon', title: '3. Confort d\'utilisation', text: 'Activez le Mode Sombre ou Clair via le bouton en haut à droite et installez l\'application sur votre téléphone via « Installer ».' }
+        ]
+    }
+};
+
+function switchHelpProfileTab(profileKey) {
+    const guide = PROFILE_HELP_GUIDES[profileKey] || PROFILE_HELP_GUIDES.shepherd;
+    ['shepherd', 'admin', 'finance', 'member'].forEach(k => {
+        document.getElementById(`helpTabBtn-${k}`)?.classList.toggle('active', k === profileKey);
+    });
+    const box = document.getElementById('helpGuideContentBox');
+    if (!box) return;
+    box.innerHTML = `
+        <div class="budget-box" style="margin:0;">
+            <strong style="display:block; font-size:0.96rem; color:var(--text-black); margin-bottom:4px;">${escapeHtml(guide.title)}</strong>
+            <span style="color:var(--text-muted);">${escapeHtml(guide.intro)}</span>
+        </div>
+        ${guide.steps.map(s => `
+            <div style="display:flex; gap:12px; align-items:flex-start; padding:12px; border:1px solid var(--border-beige); border-radius:var(--radius-sm); background:var(--bg-beige-subtle);">
+                <div class="kpi-icon-box" style="flex-shrink:0;"><i class="${s.icon}"></i></div>
+                <div>
+                    <strong style="display:block; color:var(--text-black); margin-bottom:3px;">${escapeHtml(s.title)}</strong>
+                    <span style="color:var(--text-dark);">${escapeHtml(s.text)}</span>
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+function openHelpGuideModal() {
+    closeSidebarMobile();
+    const cat = getUserRoleCategory(currentUser?.role);
+    const banner = document.getElementById('helpCurrentProfileBanner');
+    if (banner) {
+        banner.innerHTML = `<span><i class="fa-solid fa-user-check"></i> Connecté en tant que : <strong>${escapeHtml(currentUser?.name || 'Utilisateur')}</strong></span><span class="badge badge-sky">${escapeHtml(currentUser?.role || 'Profil')}</span>`;
+    }
+    switchHelpProfileTab(cat);
+    openModal('helpGuideModalBackdrop');
 }
 
 /* ==========================================================================
