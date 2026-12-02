@@ -83,6 +83,70 @@
             --transition: all 0.2s ease;
         }
 
+        html[data-theme="dark"] {
+            --bg-page: #0b1120;
+            --bg-surface: #111827;
+            --bg-beige-subtle: #162032;
+            --bg-beige-input: #1e293b;
+            --bg-beige-hover: #243247;
+            --border-beige: #293548;
+            --border-beige-strong: #3b4b63;
+
+            --text-black: #f8fafc;
+            --text-dark: #e2e8f0;
+            --text-muted: #94a3b8;
+            --text-tertiary: #64748b;
+
+            --sky-primary: #0ea5e9;
+            --sky-dark: #38bdf8;
+            --sky-light: rgba(14, 165, 233, 0.16);
+            --sky-border: rgba(56, 189, 248, 0.42);
+            --sky-text: #7dd3fc;
+            --text-on-sky: #ffffff;
+
+            --shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+            --shadow-card: 0 2px 6px 0 rgba(0, 0, 0, 0.35);
+            --shadow-elevated: 0 12px 24px -5px rgba(0, 0, 0, 0.5);
+            --shadow-modal: 0 24px 48px -10px rgba(0, 0, 0, 0.72);
+            color-scheme: dark;
+        }
+
+        html[data-theme="dark"] .badge-green {
+            background: rgba(22, 163, 74, 0.18);
+            color: #86efac;
+            border-color: rgba(134, 239, 172, 0.35);
+        }
+        html[data-theme="dark"] .badge-amber {
+            background: rgba(217, 119, 6, 0.2);
+            color: #fcd34d;
+            border-color: rgba(252, 211, 77, 0.35);
+        }
+        html[data-theme="dark"] .badge-danger {
+            background: rgba(220, 38, 38, 0.2);
+            color: #fca5a5;
+            border-color: rgba(252, 165, 165, 0.35);
+        }
+        html[data-theme="dark"] .btn-danger {
+            background: rgba(220, 38, 38, 0.12);
+            color: #fca5a5;
+            border-color: rgba(248, 113, 113, 0.35);
+        }
+        html[data-theme="dark"] .btn-danger:hover {
+            background: rgba(220, 38, 38, 0.25);
+            border-color: #f87171;
+        }
+        html[data-theme="dark"] .btn-outline-sky:hover {
+            background: rgba(14, 165, 233, 0.28);
+        }
+        html[data-theme="dark"] .kpi-icon-box {
+            color: var(--sky-dark);
+        }
+        html[data-theme="dark"] #loginErrorMessage {
+            background: rgba(220, 38, 38, 0.15) !important;
+            color: #fca5a5 !important;
+            border-color: rgba(248, 113, 113, 0.4) !important;
+        }
+
         *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
@@ -256,7 +320,7 @@
             height: 34px;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-beige);
-            background: #ffffff;
+            background: var(--bg-surface);
             color: var(--text-black);
             align-items: center;
             justify-content: center;
@@ -306,7 +370,7 @@
         }
 
         .nav-link.active {
-            background: #ffffff;
+            background: var(--bg-surface);
             color: var(--sky-dark);
             font-weight: 700;
             border-color: var(--border-beige);
@@ -377,7 +441,7 @@
             padding: 11px 13px;
             border: 1px solid var(--border-beige);
             border-radius: var(--radius-sm);
-            background: #ffffff;
+            background: var(--bg-surface);
             box-shadow: 0 1px 4px rgba(17, 24, 39, 0.04);
             display: flex;
             align-items: center;
@@ -438,7 +502,7 @@
 
         .topbar {
             height: var(--topbar-height);
-            background: #ffffff;
+            background: var(--bg-surface);
             border-bottom: 1px solid var(--border-beige);
             padding: 0 24px;
             display: flex;
@@ -512,7 +576,7 @@
         }
 
         .search-input:focus {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-color: var(--sky-primary);
             box-shadow: 0 0 0 3px var(--sky-light);
         }
@@ -523,7 +587,7 @@
             top: 100%;
             left: 0;
             right: 0;
-            background: #ffffff;
+            background: var(--bg-surface);
             padding: 10px 16px;
             border-bottom: 1px solid var(--border-beige);
             box-shadow: 0 6px 14px rgba(17, 24, 39, 0.06);
@@ -596,9 +660,35 @@
         }
 
         .topbar-btn:hover {
-            background: #ffffff;
+            background: var(--bg-surface);
             color: var(--sky-primary);
             border-color: var(--sky-primary);
+        }
+
+        .theme-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            height: 36px;
+            border-radius: var(--radius-full);
+            border: 1px solid var(--border-beige);
+            background: var(--bg-beige-subtle);
+            color: var(--text-black);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .theme-toggle-btn:hover {
+            background: var(--bg-surface);
+            border-color: var(--sky-primary);
+            color: var(--sky-primary);
+        }
+        @media (max-width: 560px) {
+            .theme-toggle-btn .theme-btn-text { display: none; }
+            .theme-toggle-btn { width: 36px; padding: 0; justify-content: center; }
         }
 
         .content-scroll {
@@ -687,7 +777,7 @@
         }
 
         .btn-outline {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-color: var(--border-beige-strong);
             color: var(--text-black);
         }
@@ -720,13 +810,47 @@
         }
 
         .btn-danger {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-color: var(--border-beige);
             color: #b91c1c;
         }
         .btn-danger:hover {
             background: #fef2f2;
             border-color: #fca5a5;
+        }
+
+        .btn-danger-solid {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #b91c1c;
+        }
+        .btn-danger-solid:hover {
+            background: #b91c1c;
+        }
+
+        .btn-whatsapp {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+        .btn-whatsapp:hover {
+            background: #15803d;
+            color: #ffffff;
+        }
+        .btn-outline-whatsapp {
+            background: rgba(22, 163, 74, 0.12);
+            color: #15803d;
+            border-color: rgba(22, 163, 74, 0.35);
+        }
+        .btn-outline-whatsapp:hover {
+            background: #16a34a;
+            color: #ffffff;
+            border-color: #15803d;
+        }
+        html[data-theme="dark"] .btn-outline-whatsapp {
+            background: rgba(22, 163, 74, 0.18);
+            color: #86efac;
+            border-color: rgba(134, 239, 172, 0.35);
         }
 
         .btn-sm {
@@ -787,7 +911,7 @@
         }
 
         .kpi-card {
-            background: #ffffff;
+            background: var(--bg-surface);
             border: 1px solid var(--border-beige);
             border-radius: var(--radius-md);
             padding: 18px;
@@ -887,7 +1011,7 @@
         }
 
         .quick-action-item:hover {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-color: var(--sky-primary);
             box-shadow: var(--shadow-card);
             transform: translateY(-2px);
@@ -897,7 +1021,7 @@
             width: 38px;
             height: 38px;
             border-radius: 8px;
-            background: #ffffff;
+            background: var(--bg-surface);
             border: 1px solid var(--border-beige);
             color: var(--sky-dark);
             display: flex;
@@ -929,7 +1053,7 @@
            7. CARTES PROJETS & JAUGES
            ========================================================================== */
         .project-card {
-            background: #ffffff;
+            background: var(--bg-surface);
             border: 1px solid var(--border-beige);
             border-radius: var(--radius-md);
             padding: 18px;
@@ -1044,7 +1168,7 @@
             overflow-x: auto;
             border-radius: var(--radius-sm);
             border: 1px solid var(--border-beige);
-            background: #ffffff;
+            background: var(--bg-surface);
             -webkit-overflow-scrolling: touch;
         }
 
@@ -1217,7 +1341,7 @@
         }
 
         .form-input:focus, .form-select:focus, .form-textarea:focus {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-color: var(--sky-primary);
             box-shadow: 0 0 0 3px var(--sky-light);
         }
@@ -1250,7 +1374,7 @@
         }
 
         .modal-panel {
-            background: #ffffff;
+            background: var(--bg-surface);
             border-radius: var(--radius-lg);
             width: 100%;
             max-width: 580px;
@@ -1375,7 +1499,7 @@
             font-size: 0.8rem;
             color: var(--text-dark);
             cursor: pointer;
-            background: #ffffff;
+            background: var(--bg-surface);
             padding: 5px 8px;
             border-radius: var(--radius-xs);
             border: 1px solid var(--border-beige);
@@ -1428,13 +1552,15 @@
         }
 
         .login-card {
-            background: #ffffff;
+            background: var(--bg-surface);
             border: 1px solid var(--border-beige);
             border-radius: var(--radius-lg);
             box-shadow: var(--shadow-modal);
             width: 100%;
             max-width: 430px;
             padding: 32px 28px;
+            margin: auto;
+            position: relative;
         }
 
         .login-brand-head {
@@ -1483,7 +1609,7 @@
         }
 
         .toast-item {
-            background: #ffffff;
+            background: var(--bg-surface);
             color: var(--text-black);
             border-radius: var(--radius-md);
             padding: 12px 16px;
@@ -1574,6 +1700,10 @@
      ========================================================================== -->
 <div class="login-portal-overlay" id="loginPortalOverlay">
     <div class="login-card">
+        <button type="button" class="theme-toggle-btn" id="loginThemeBtn" onclick="toggleTheme()" title="Changer de thème (Clair / Sombre)" style="position:absolute; top:14px; right:14px;">
+            <i class="fa-solid fa-moon"></i>
+            <span class="theme-btn-text">Sombre</span>
+        </button>
         <div class="login-brand-head">
             <div class="login-emblem">
                 <img src="logo-sion.png" alt="Logo">
@@ -1727,6 +1857,11 @@
                     <span class="status-date-text" id="headerCurrentDate" style="color:var(--text-muted); font-weight:500;"></span>
                 </div>
 
+                <button class="theme-toggle-btn" id="topbarThemeBtn" onclick="toggleTheme()" title="Mode Clair / Sombre" aria-label="Changer de thème">
+                    <i class="fa-solid fa-moon"></i>
+                    <span class="theme-btn-text">Sombre</span>
+                </button>
+
                 <button class="topbar-install-btn" id="topbarInstallBtn" onclick="triggerPwaInstall()" title="Installer l'application PWA">
                     <i class="fa-solid fa-download"></i>
                     <span class="install-btn-text">Installer</span>
@@ -1799,6 +1934,21 @@
                             <div class="kpi-value" style="color:var(--sky-dark);"><span id="kpiDashSolde">0</span> <small class="currency-unit" style="font-size:0.85rem;">FC</small></div>
                             <div class="kpi-trend">Entrées : <span class="trend-highlight" id="kpiDashEntrees">0 FC</span></div>
                         </div>
+                    </div>
+
+                    <!-- Espace Berger : Fidèles Confiés & WhatsApp -->
+                    <div class="card" id="dashBergerSection" style="display:none; margin-bottom:22px; border-color:var(--sky-border);">
+                        <div class="card-header-clean">
+                            <div>
+                                <h3><i class="fa-solid fa-people-roof"></i> Mon Espace Berger — Mes Fidèles Confiés</h3>
+                                <p id="dashBergerSubtitle" style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">Gérez les fidèles qui vous sont confiés et écrivez-leur directement sur WhatsApp.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal()"><i class="fa-brands fa-whatsapp"></i> Message WhatsApp</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="switchView('view-members')">Voir tout mon groupe</button>
+                            </div>
+                        </div>
+                        <div id="dashBergerMembersList"></div>
                     </div>
 
                     <!-- Projets Récents + Synthèse Financière -->
@@ -1915,6 +2065,19 @@
                         <div class="page-actions" id="membersPageActions">
                             <button class="btn btn-outline btn-sm" onclick="openGroupModal()"><i class="fa-solid fa-people-group"></i> Nouveau Groupe</button>
                             <button class="btn btn-primary btn-sm" onclick="openMemberModal()"><i class="fa-solid fa-user-plus"></i> Ajouter un Membre</button>
+                        </div>
+                    </div>
+
+                    <!-- Bannière Espace Berger (visible pour un Berger) -->
+                    <div class="card" id="bergerMembersBanner" style="display:none; margin-bottom:16px; padding:14px 18px; border-color:var(--sky-border); background:var(--sky-light);">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                            <div>
+                                <strong style="color:var(--sky-text); font-size:0.95rem;"><i class="fa-solid fa-people-roof"></i> Mon Troupeau / Fidèles Assignés</strong>
+                                <div id="bergerBannerText" style="font-size:0.82rem; color:var(--text-dark); margin-top:2px;">—</div>
+                            </div>
+                            <button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal()">
+                                <i class="fa-brands fa-whatsapp"></i> Écrire sur WhatsApp à un fidèle
+                            </button>
                         </div>
                     </div>
 
@@ -2050,7 +2213,7 @@
                                 <p style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">Filtrez par type ou par projet associé.</p>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                                <div style="display:inline-flex; border:1px solid var(--border-beige); border-radius:8px; overflow:hidden; background:#fff;">
+                                <div style="display:inline-flex; border:1px solid var(--border-beige); border-radius:8px; overflow:hidden; background:var(--bg-surface);">
                                     <button class="btn btn-ghost btn-sm active" id="btnFilterAll" onclick="setFinanceFilter('all')">Tout</button>
                                     <button class="btn btn-ghost btn-sm" id="btnFilterEntrees" onclick="setFinanceFilter('entrees')">Entrées</button>
                                     <button class="btn btn-ghost btn-sm" id="btnFilterSorties" onclick="setFinanceFilter('sorties')">Sorties</button>
@@ -2155,6 +2318,11 @@
                             <h1>Paramètres & Application PWA</h1>
                             <p>Configurez l'organisation, choisissez la devise et gérez l'installation hors-ligne de la PWA.</p>
                         </div>
+                        <div class="page-actions">
+                            <button type="button" class="btn btn-outline btn-sm" id="settingsThemeBtn" onclick="toggleTheme()">
+                                <i class="fa-solid fa-moon"></i> Mode Sombre
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid-2col">
@@ -2237,6 +2405,7 @@
                                 <div class="form-input" style="background:var(--bg-beige-input);" id="dispUserRole">—</div>
                             </div>
                         </div>
+                        <div id="dispUserBergerSummary" style="display:none; margin-bottom:14px; padding:12px 14px; border-radius:var(--radius-sm); background:var(--sky-light); border:1px solid var(--sky-border);"></div>
                         <button class="btn btn-danger btn-sm" onclick="handleLogout()">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i> Se déconnecter
                         </button>
@@ -2355,6 +2524,94 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-ghost" onclick="closeModal('projectModalBackdrop')">Annuler</button>
                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer le Projet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL CONTRIBUTIONS PROJET (USD / FC) -->
+<div class="modal-backdrop" id="projectContribModalBackdrop" onclick="handleBackdropClick(event, 'projectContribModalBackdrop')">
+    <div class="modal-panel modal-panel-lg">
+        <div class="modal-header">
+            <h3 id="contribModalTitle"><i class="fa-solid fa-hand-holding-dollar" style="color:var(--sky-primary);"></i> Contributions du Projet</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('projectContribModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="projectContribForm" onsubmit="handleAddProjectContribution(event)">
+            <input type="hidden" id="contribProjectId">
+            <div class="modal-body">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:16px;">
+                    <div class="budget-box" style="margin:0;">
+                        <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;">Total en Dollars (USD)</span>
+                        <strong id="contribTotalUSD" style="font-size:1.15rem; color:#16a34a;">0 $</strong>
+                    </div>
+                    <div class="budget-box" style="margin:0;">
+                        <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;">Total en Francs Congolais (FC)</span>
+                        <strong id="contribTotalFC" style="font-size:1.15rem; color:var(--sky-dark);">0 FC</strong>
+                    </div>
+                    <div class="budget-box" style="margin:0;">
+                        <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;">Contributions enregistrées</span>
+                        <strong id="contribTotalCount" style="font-size:1.15rem; color:var(--text-black);">0</strong>
+                    </div>
+                </div>
+
+                <div class="form-section-header"><i class="fa-solid fa-plus-circle"></i> Enregistrer une Contribution ($ ou FC)</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Choisir un membre (optionnel)</label>
+                        <select class="form-select" id="mContribMemberSelect" onchange="handleContribMemberSelect(this.value)">
+                            <option value="">— Saisir un nom ci-contre —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Nom du contributeur</label>
+                        <input type="text" class="form-input" id="mContribName" placeholder="Ex: Marie KASONGO" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Montant de la contribution</label>
+                        <input type="number" class="form-input" id="mContribAmount" placeholder="Ex: 50 ou 50000" min="0.01" step="any" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Devise</label>
+                        <select class="form-select" id="mContribCurrency" required>
+                            <option value="USD">Dollar Américain (USD / $)</option>
+                            <option value="FC">Franc Congolais (FC)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Mode / Moyen</label>
+                        <select class="form-select" id="mContribMethod">
+                            <option value="Espèces">Espèces</option>
+                            <option value="Mobile Money">Mobile Money (M-Pesa / Airtel / Orange)</option>
+                            <option value="Virement / Banque">Virement / Banque</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="mContribDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Note / Observation (optionnel)</label>
+                    <div style="display:flex; gap:8px; align-items:stretch;">
+                        <input type="text" class="form-input" id="mContribNote" placeholder="Ex: Engagement construction, promesse tenue..." style="flex:1; min-width:0;">
+                        <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;"><i class="fa-solid fa-plus"></i> Ajouter</button>
+                    </div>
+                </div>
+
+                <div class="form-section-header"><i class="fa-solid fa-list-ul"></i> Liste des Contributions</div>
+                <div id="contribListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal('projectContribModalBackdrop')">Fermer</button>
             </div>
         </form>
     </div>
@@ -2608,9 +2865,14 @@
                     <div class="form-group" style="margin-bottom:10px;">
                         <label class="form-label"><i class="fa-solid fa-people-roof" style="color:var(--sky-primary);"></i> Groupe de Membres / Cellule</label>
                         <select class="form-select" id="mUsrGroupId">
-                            <option value="">— Aucun / Créer plus tard —</option>
+                            <option value="">— Créer un groupe dédié automatiquement ou choisir —</option>
                         </select>
                         <small id="mUsrGroupHelp" style="color:var(--text-muted); font-size:0.74rem; display:block; margin-top:4px;"></small>
+                    </div>
+                    <div id="mUsrBergerMembersWrapper" style="display:none; margin-bottom:12px;">
+                        <label class="form-label"><i class="fa-solid fa-hand-holding-heart" style="color:var(--sky-primary);"></i> Confier des fidèles / membres à ce Berger</label>
+                        <div class="team-checkbox-grid" id="mUsrAssignedMembersCheckboxes" style="max-height:165px;"></div>
+                        <small style="color:var(--text-muted); font-size:0.73rem; display:block; margin-top:4px;">Les fidèles cochés seront gérés directement par ce Berger dans son profil et recevront ses messages WhatsApp.</small>
                     </div>
                     <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; cursor:pointer;">
                         <input type="checkbox" id="mUsrAddAsMember" checked>
@@ -2647,6 +2909,80 @@
     </div>
 </div>
 
+<!-- MODAL MESSAGE WHATSAPP DIRECT AU FIDÈLE -->
+<div class="modal-backdrop" id="whatsappModalBackdrop" onclick="handleBackdropClick(event, 'whatsappModalBackdrop')">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <h3><i class="fa-brands fa-whatsapp" style="color:#16a34a;"></i> Message WhatsApp au Fidèle</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('whatsappModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="whatsappModalForm" onsubmit="handleSendWhatsAppMessage(event)">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Fidèle / Membre destinataire</label>
+                    <select class="form-select" id="waMemberSelect" onchange="handleWhatsAppMemberChange(this.value)" required>
+                        <option value="">— Choisir un fidèle —</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Numéro WhatsApp (indicatif pays recommandé, ex: +243...)</label>
+                    <input type="tel" class="form-input" id="waPhoneInput" placeholder="Ex: +243812345678 ou 0812345678" required>
+                    <small style="color:var(--text-muted); font-size:0.74rem; display:block; margin-top:4px;">Si le numéro commence par 0, l'indicatif +243 est ajouté automatiquement.</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Modèles rapides</label>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyWhatsAppTemplate('salutation')"><i class="fa-solid fa-hands-praying"></i> Salutation & Prière</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyWhatsAppTemplate('cellule')"><i class="fa-solid fa-calendar-check"></i> Rappel Réunion</button>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="applyWhatsAppTemplate('nouvelles')"><i class="fa-solid fa-heart"></i> Prendre des nouvelles</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Votre message</label>
+                    <textarea class="form-textarea" id="waMessageInput" rows="4" placeholder="Écrivez votre message au fidèle..." required style="min-height:110px;"></textarea>
+                </div>
+
+                <div id="waRecentHistoryBox" style="display:none; margin-top:8px;">
+                    <div class="form-section-header"><i class="fa-solid fa-clock-rotate-left"></i> Derniers messages envoyés</div>
+                    <div id="waRecentHistoryList" style="display:flex; flex-direction:column; gap:6px; max-height:120px; overflow-y:auto;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('whatsappModalBackdrop')">Fermer</button>
+                <button type="submit" class="btn btn-whatsapp"><i class="fa-brands fa-whatsapp"></i> Envoyer sur WhatsApp</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMATION DE SUPPRESSION -->
+<div class="modal-backdrop" id="confirmActionModalBackdrop" style="z-index:1300;" onclick="handleConfirmBackdropClick(event)">
+    <div class="modal-panel" style="max-width:430px;">
+        <div class="modal-header">
+            <h3 id="confirmModalTitle"><i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> Confirmer la suppression</h3>
+            <button type="button" class="modal-close-btn" onclick="resolveConfirmModal(false)"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="text-align:center; padding:24px 20px;">
+            <div style="width:54px; height:54px; border-radius:50%; background:rgba(220,38,38,0.12); color:#dc2626; display:inline-flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:12px;">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <p id="confirmModalMessage" style="font-size:0.94rem; color:var(--text-black); font-weight:600; line-height:1.5; margin-bottom:6px;">
+                Voulez-vous vraiment supprimer cet élément ?
+            </p>
+            <p id="confirmModalSub" style="font-size:0.8rem; color:var(--text-muted);">
+                Cette action est définitive et ne peut pas être annulée.
+            </p>
+        </div>
+        <div class="modal-footer" style="justify-content:center;">
+            <button type="button" class="btn btn-outline" id="confirmCancelBtn" onclick="resolveConfirmModal(false)">Annuler</button>
+            <button type="button" class="btn btn-danger-solid" id="confirmOkBtn" onclick="resolveConfirmModal(true)"><i class="fa-solid fa-trash"></i> Oui, supprimer</button>
+        </div>
+    </div>
+</div>
+
 <!-- TOASTS -->
 <div class="toast-shelf" id="toastShelf"></div>
 
@@ -2665,7 +3001,9 @@ const STORAGE_KEYS = {
     finances: 'gestionpro_cache_finances',
     users: 'gestionpro_cache_users',
     shepherds: 'gestionpro_cache_shepherds',
-    settings: 'gestionpro_settings'
+    settings: 'gestionpro_settings',
+    theme: 'gestionpro_theme',
+    waHistory: 'gestionpro_wa_history'
 };
 
 const CURRENCY_CONFIG = {
@@ -2682,6 +3020,7 @@ try { currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.user) || 'null'
 let tempProjectTasks = [];
 let currentFinanceFilter = 'all';
 let deferredInstallPrompt = null;
+let shepherdDefaultFilterApplied = false;
 
 const AppState = {
     currentView: 'view-dashboard',
@@ -3042,6 +3381,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             leadName: p.lead_name || p.leadName || '',
             teamMembers: Array.isArray(p.team_members) ? p.team_members : [],
             tasks: Array.isArray(p.tasks) ? p.tasks : [],
+            contributions: Array.isArray(p.contributions) ? p.contributions : [],
             startDate: p.start_date || p.startDate || '',
             deadline: p.deadline || ''
         });
@@ -3051,7 +3391,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             return (data || []).map(mapProj);
         }
         if (method === 'POST') {
-            const payload = {
+            const basePayload = {
                 title: body.title || 'Nouveau Projet',
                 description: body.description || '',
                 category: body.category || 'Opérationnel',
@@ -3065,12 +3405,14 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                 start_date: body.startDate || '',
                 deadline: body.deadline || ''
             };
-            const { data, error } = await sb.from('projects').insert([payload]).select();
-            if (error) return isSbMissingTable(error) ? { localOnly: true, id: Date.now(), ...mapProj(payload) } : null;
-            return mapProj((data && data[0]) || payload);
+            const fullPayload = { ...basePayload, contributions: Array.isArray(body.contributions) ? body.contributions : [] };
+            let { data, error } = await sb.from('projects').insert([fullPayload]).select();
+            if (error && isSbMissingColumn(error)) ({ data, error } = await sb.from('projects').insert([basePayload]).select());
+            if (error) return isSbMissingTable(error) ? { localOnly: true, id: Date.now(), ...mapProj(fullPayload) } : null;
+            return mapProj((data && data[0]) || fullPayload);
         }
         if (method === 'PUT' && idParam) {
-            const payload = {
+            const basePayload = {
                 title: body.title,
                 description: body.description || '',
                 category: body.category || 'Opérationnel',
@@ -3084,7 +3426,9 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                 start_date: body.startDate || '',
                 deadline: body.deadline || ''
             };
-            const { error } = await sb.from('projects').update(payload).eq('id', idParam);
+            const fullPayload = { ...basePayload, contributions: Array.isArray(body.contributions) ? body.contributions : [] };
+            let { error } = await sb.from('projects').update(fullPayload).eq('id', idParam);
+            if (error && isSbMissingColumn(error)) ({ error } = await sb.from('projects').update(basePayload).eq('id', idParam));
             return (!error || isSbMissingTable(error)) ? { success: true } : null;
         }
         if (method === 'DELETE' && idParam) {
@@ -3290,6 +3634,29 @@ function getUserRoleCategory(role) {
     return 'member';
 }
 
+function getShepherdLedGroups(user) {
+    if (!user) return [];
+    const uName = (user.name || '').trim().toLowerCase();
+    return AppState.groups.filter(g =>
+        (user.id && g.shepherdUserId && Number(g.shepherdUserId) === Number(user.id)) ||
+        (g.shepherdName && g.shepherdName.trim().toLowerCase() === uName)
+    );
+}
+
+function isMemberAssignedToShepherd(member, user) {
+    if (!member || !user) return false;
+    const uName = (user.name || '').trim().toLowerCase();
+    const grp = getGroupById(member.groupId);
+    const shepName = ((grp ? grp.shepherdName : '') || member.shepherdName || '').trim().toLowerCase();
+    if (shepName && uName && shepName === uName) return true;
+    if (grp && user.id && grp.shepherdUserId && Number(grp.shepherdUserId) === Number(user.id)) return true;
+    return false;
+}
+
+function getAssignedMembersForShepherd(user) {
+    return AppState.members.filter(m => isMemberAssignedToShepherd(m, user));
+}
+
 function applyRolePermissions() {
     const cat = getUserRoleCategory(currentUser?.role);
     const navProjects = document.querySelector('.nav-link[data-view="view-projects"]');
@@ -3352,6 +3719,7 @@ function applyLoginSuccess(user, token) {
         avatar: 'AP'
     };
     authToken = token || 'local-session-active';
+    shepherdDefaultFilterApplied = false;
     localStorage.setItem(STORAGE_KEYS.token, authToken);
     localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(currentUser));
     updateUserDisplay();
@@ -3426,6 +3794,27 @@ function updateUserDisplay() {
     set('sidebarUserAvatar', initials);
     set('dispUserName', currentUser.name || '—');
     set('dispUserRole', currentUser.role || '—');
+    const bergerSumEl = document.getElementById('dispUserBergerSummary');
+    if (bergerSumEl) {
+        if (getUserRoleCategory(currentUser?.role) === 'shepherd') {
+            const myGroups = getShepherdLedGroups(currentUser);
+            const myMembers = getAssignedMembersForShepherd(currentUser);
+            bergerSumEl.style.display = 'block';
+            bergerSumEl.innerHTML = `
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                    <div>
+                        <strong style="color:var(--sky-text);"><i class="fa-solid fa-people-roof"></i> Profil Berger : ${myMembers.length} fidèle(s) confié(s)</strong>
+                        <div style="font-size:0.8rem; color:var(--text-dark); margin-top:2px;">
+                            ${myGroups.length > 0 ? `Groupe(s) : ${escapeHtml(myGroups.map(g => g.name).join(', '))}` : 'Membres assignés directement à votre suivi.'}
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal()"><i class="fa-brands fa-whatsapp"></i> Écrire à un fidèle</button>
+                </div>
+            `;
+        } else {
+            bergerSumEl.style.display = 'none';
+        }
+    }
     applyRolePermissions();
 }
 
@@ -3609,6 +3998,7 @@ function renderProjects() {
         const roleCat = getUserRoleCategory(currentUser?.role);
         const canEditProj = roleCat === 'admin';
         const canAddFin = roleCat === 'admin' || roleCat === 'finance';
+        const contribStats = getProjectContributionStats(p);
 
         const card = document.createElement('div');
         card.className = 'project-card';
@@ -3652,16 +4042,26 @@ function renderProjects() {
                     <div class="progress-bar-fill ${budgetBarClass}" style="width:${Math.min(100, budgetPct)}%;"></div>
                 </div>
                 ${income > 0 ? `<div style="font-size:0.74rem; color:#16a34a; margin-top:5px; font-weight:600;"><i class="fa-solid fa-arrow-trend-up"></i> Financements reçus : ${formatMoney(income)}</div>` : ''}
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-top:7px; padding-top:7px; border-top:1px dashed var(--border-beige); font-size:0.75rem;">
+                    <span style="color:var(--text-muted);"><i class="fa-solid fa-hand-holding-dollar" style="color:var(--sky-primary);"></i> Contributions (${contribStats.count}) :</span>
+                    <span style="font-weight:700; color:var(--text-black);">
+                        <span style="color:#16a34a;">${contribStats.usd.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} $</span>
+                        ·
+                        <span style="color:var(--sky-dark);">${contribStats.fc.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} FC</span>
+                    </span>
+                </div>
             </div>
 
-            ${(canAddFin || canEditProj) ? `
-            <div class="project-card-actions">
-                ${canAddFin ? `<button class="btn btn-outline-sky btn-sm" onclick="openFinanceModalForProject(${p.id})"><i class="fa-solid fa-receipt"></i> + Opération</button>` : '<span></span>'}
+            <div class="project-card-actions" style="flex-wrap:wrap;">
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-outline-sky btn-sm" onclick="openProjectContribModal(${p.id})"><i class="fa-solid fa-hand-holding-dollar"></i> Contribuer ($ / FC)</button>
+                    ${canAddFin ? `<button class="btn btn-outline btn-sm" onclick="openFinanceModalForProject(${p.id})"><i class="fa-solid fa-receipt"></i> + Opération</button>` : ''}
+                </div>
                 ${canEditProj ? `<div style="display:flex; gap:6px;">
                     <button class="btn btn-outline btn-sm btn-icon-only" onclick="openEditProjectModal(${p.id})" title="Modifier"><i class="fa-solid fa-pen"></i></button>
                     <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteProject(${p.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
                 </div>` : ''}
-            </div>` : ''}
+            </div>
         `;
         container.appendChild(card);
     });
@@ -3732,7 +4132,13 @@ function toggleTempTask(idx) {
     }
 }
 
-function removeTempTask(idx) {
+async function removeTempTask(idx) {
+    const task = tempProjectTasks[idx];
+    const ok = await showConfirmDelete({
+        title: 'Supprimer la tâche',
+        message: `Voulez-vous vraiment retirer la tâche « ${task?.title || 'sans nom'} » ?`
+    });
+    if (!ok) return;
     tempProjectTasks.splice(idx, 1);
     renderTempProjectTasks();
     syncProgressFromTasks();
@@ -3805,16 +4211,18 @@ async function handleSaveProject(e) {
 
     if (id) {
         const p = AppState.projects.find(x => Number(x.id) === Number(id));
-        if (p) Object.assign(p, payload);
+        const existingContribs = (p && Array.isArray(p.contributions)) ? p.contributions : [];
+        const fullPayload = { ...payload, contributions: existingContribs };
+        if (p) Object.assign(p, fullPayload);
         saveLocalCache();
-        apiFetch(`/api/projects/${id}`, 'PUT', payload);
+        apiFetch(`/api/projects/${id}`, 'PUT', fullPayload);
         showToast('success', 'Projet mis à jour.');
     } else {
         const tempId = Date.now();
-        const newP = { id: tempId, ...payload };
+        const newP = { id: tempId, ...payload, contributions: [] };
         AppState.projects.unshift(newP);
         saveLocalCache();
-        apiFetch('/api/projects', 'POST', payload).then(res => {
+        apiFetch('/api/projects', 'POST', { ...payload, contributions: [] }).then(res => {
             if (res && res.id && !res.localOnly) {
                 newP.id = res.id;
                 saveLocalCache();
@@ -3828,8 +4236,152 @@ async function handleSaveProject(e) {
     renderAll();
 }
 
-function deleteProject(id) {
-    AppState.projects = AppState.projects.filter(p => Number(p.id) !== Number(id));
+function getProjectContributionStats(project) {
+    const list = Array.isArray(project?.contributions) ? project.contributions : [];
+    let usd = 0;
+    let fc = 0;
+    list.forEach(c => {
+        const amt = Number(c.amount) || 0;
+        if ((c.currency || 'FC').toUpperCase() === 'USD') usd += amt;
+        else fc += amt;
+    });
+    return { usd, fc, count: list.length };
+}
+
+function openProjectContribModal(projectId) {
+    const p = AppState.projects.find(x => Number(x.id) === Number(projectId));
+    if (!p) return;
+    document.getElementById('projectContribForm')?.reset();
+    document.getElementById('contribProjectId').value = p.id;
+    document.getElementById('mContribDate').value = new Date().toISOString().split('T')[0];
+    document.getElementById('contribModalTitle').innerHTML = `<i class="fa-solid fa-hand-holding-dollar" style="color:var(--sky-primary);"></i> Contributions — ${escapeHtml(p.title)}`;
+
+    const memSel = document.getElementById('mContribMemberSelect');
+    if (memSel) {
+        memSel.innerHTML = '<option value="">— Saisir un nom ci-contre —</option>';
+        AppState.members.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.name;
+            opt.textContent = `${m.name}${m.groupName ? ` (${m.groupName})` : ''}`;
+            memSel.appendChild(opt);
+        });
+    }
+
+    renderProjectContributionsList(p);
+    openModal('projectContribModalBackdrop');
+}
+
+function handleContribMemberSelect(nameVal) {
+    const inp = document.getElementById('mContribName');
+    if (inp && nameVal) inp.value = nameVal;
+}
+
+function renderProjectContributionsList(project) {
+    const stats = getProjectContributionStats(project);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('contribTotalUSD', `${stats.usd.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} $`);
+    set('contribTotalFC', `${stats.fc.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} FC`);
+    set('contribTotalCount', String(stats.count));
+
+    const listEl = document.getElementById('contribListContainer');
+    if (!listEl) return;
+
+    const contribs = Array.isArray(project.contributions) ? project.contributions : [];
+    if (contribs.length === 0) {
+        listEl.innerHTML = '<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:14px;">Aucune contribution enregistrée pour ce projet pour le moment.</p>';
+        return;
+    }
+
+    const canDel = ['admin', 'finance', 'shepherd'].includes(getUserRoleCategory(currentUser?.role));
+    listEl.innerHTML = contribs.map(c => {
+        const isUsd = (c.currency || 'FC').toUpperCase() === 'USD';
+        const amtLabel = `${(Number(c.amount) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${isUsd ? 'USD ($)' : 'FC'}`;
+        return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border-beige); border-radius:var(--radius-sm); background:var(--bg-beige-subtle);">
+                <div style="min-width:0; flex:1;">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <strong style="font-size:0.86rem; color:var(--text-black);">${escapeHtml(c.contributorName || 'Anonyme')}</strong>
+                        <span class="badge ${isUsd ? 'badge-green' : 'badge-sky'}">${escapeHtml(amtLabel)}</span>
+                        <span class="badge badge-beige">${escapeHtml(c.method || 'Espèces')}</span>
+                    </div>
+                    <div style="font-size:0.75rem; color:var(--text-muted); margin-top:3px;">
+                        ${escapeHtml(c.date || '')}${c.note ? ` · ${escapeHtml(c.note)}` : ''}
+                    </div>
+                </div>
+                ${canDel ? `<button type="button" class="btn btn-danger btn-sm btn-icon-only" onclick="deleteProjectContribution(${project.id}, ${c.id})" title="Supprimer cette contribution"><i class="fa-solid fa-trash"></i></button>` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+async function handleAddProjectContribution(e) {
+    e.preventDefault();
+    const projectId = Number(document.getElementById('contribProjectId').value);
+    const p = AppState.projects.find(x => Number(x.id) === projectId);
+    if (!p) return;
+
+    const contributorName = (document.getElementById('mContribName').value || '').trim();
+    const amount = Number(document.getElementById('mContribAmount').value) || 0;
+    const currency = document.getElementById('mContribCurrency').value || 'USD';
+    const method = document.getElementById('mContribMethod').value || 'Espèces';
+    const rawDate = document.getElementById('mContribDate').value;
+    const date = rawDate ? formatDateFR(rawDate) : new Date().toLocaleDateString('fr-FR');
+    const note = (document.getElementById('mContribNote').value || '').trim();
+
+    if (!contributorName || amount <= 0) {
+        showToast('error', 'Veuillez saisir un nom et un montant valide.');
+        return;
+    }
+
+    if (!Array.isArray(p.contributions)) p.contributions = [];
+    p.contributions.unshift({
+        id: Date.now(),
+        contributorName,
+        amount,
+        currency,
+        method,
+        date,
+        note,
+        recordedBy: currentUser?.name || ''
+    });
+
+    saveLocalCache();
+    apiFetch(`/api/projects/${p.id}`, 'PUT', p);
+    renderProjectContributionsList(p);
+    renderAll();
+
+    document.getElementById('mContribAmount').value = '';
+    document.getElementById('mContribNote').value = '';
+    showToast('success', `Contribution de ${amount.toLocaleString('fr-FR')} ${currency} enregistrée pour ${contributorName}.`);
+}
+
+async function deleteProjectContribution(projectId, contribId) {
+    const p = AppState.projects.find(x => Number(x.id) === Number(projectId));
+    if (!p || !Array.isArray(p.contributions)) return;
+    const c = p.contributions.find(x => Number(x.id) === Number(contribId));
+    const ok = await showConfirmDelete({
+        title: 'Supprimer la contribution',
+        message: `Voulez-vous vraiment supprimer la contribution de « ${c?.contributorName || 'ce contributeur'} » (${c?.amount || 0} ${c?.currency || 'FC'}) ?`
+    });
+    if (!ok) return;
+
+    p.contributions = p.contributions.filter(x => Number(x.id) !== Number(contribId));
+    saveLocalCache();
+    apiFetch(`/api/projects/${p.id}`, 'PUT', p);
+    renderProjectContributionsList(p);
+    renderAll();
+    showToast('info', 'Contribution supprimée.');
+}
+
+async function deleteProject(id) {
+    const p = AppState.projects.find(x => Number(x.id) === Number(id));
+    const ok = await showConfirmDelete({
+        title: 'Supprimer le projet',
+        message: `Voulez-vous vraiment supprimer le projet « ${p?.title || 'sélectionné'} » ?`,
+        sub: 'Toutes ses tâches et contributions associées seront retirées de ce projet.'
+    });
+    if (!ok) return;
+    AppState.projects = AppState.projects.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
     apiFetch(`/api/projects/${id}`, 'DELETE');
@@ -4094,8 +4646,15 @@ async function handleSaveGroup(e) {
     renderAll();
 }
 
-function deleteGroup(id) {
-    AppState.groups = AppState.groups.filter(g => Number(g.id) !== Number(id));
+async function deleteGroup(id) {
+    const g = getGroupById(id);
+    const ok = await showConfirmDelete({
+        title: 'Supprimer le groupe',
+        message: `Voulez-vous vraiment supprimer le groupe « ${g?.name || 'sélectionné'} » ?`,
+        sub: 'Les membres de ce groupe seront détachés du groupe sans être supprimés.'
+    });
+    if (!ok) return;
+    AppState.groups = AppState.groups.filter(x => Number(x.id) !== Number(id));
     AppState.members.forEach(m => {
         if (Number(m.groupId) === Number(id)) {
             m.groupId = null;
@@ -4121,11 +4680,36 @@ function renderMembers() {
     const tbody = document.getElementById('membersTableBody');
     if (!tbody) return;
 
+    const roleCat = getUserRoleCategory(currentUser?.role);
+    const filterSel = document.getElementById('memberFilterGroup');
+    if (roleCat === 'shepherd' && !shepherdDefaultFilterApplied && filterSel) {
+        if (Array.from(filterSel.options).some(o => o.value === 'mine')) {
+            filterSel.value = 'mine';
+            shepherdDefaultFilterApplied = true;
+        }
+    }
+
+    const bergerBanner = document.getElementById('bergerMembersBanner');
+    const bergerBannerText = document.getElementById('bergerBannerText');
+    if (bergerBanner) {
+        if (roleCat === 'shepherd') {
+            const myGroups = getShepherdLedGroups(currentUser);
+            const myMembers = getAssignedMembersForShepherd(currentUser);
+            bergerBanner.style.display = 'block';
+            if (bergerBannerText) {
+                const grpNames = myGroups.length > 0 ? myGroups.map(g => g.name).join(', ') : 'Aucun groupe nommé';
+                bergerBannerText.textContent = `${myMembers.length} fidèle(s) confié(s) · Groupe(s) : ${grpNames}`;
+            }
+        } else {
+            bergerBanner.style.display = 'none';
+        }
+    }
+
     const search = (document.getElementById('memberFilterSearch')?.value || '').toLowerCase();
     const status = document.getElementById('memberFilterStatus')?.value || 'all';
     const dept = document.getElementById('memberFilterDept')?.value || 'all';
-    const grpFilter = document.getElementById('memberFilterGroup')?.value || 'all';
-    const canEdit = getUserRoleCategory(currentUser?.role) === 'admin' || getUserRoleCategory(currentUser?.role) === 'shepherd';
+    const grpFilter = filterSel?.value || 'all';
+    const canEdit = roleCat === 'admin' || roleCat === 'shepherd';
 
     const filtered = AppState.members.filter(m => {
         const grp = getGroupById(m.groupId);
@@ -4139,8 +4723,7 @@ function renderMembers() {
         let matchGroup = true;
         if (grpFilter === 'unassigned') matchGroup = !m.groupId;
         else if (grpFilter === 'mine') {
-            const myName = (currentUser?.name || '').toLowerCase();
-            matchGroup = shepName.toLowerCase().includes(myName) || (grp && Number(grp.shepherdUserId) === Number(currentUser?.id));
+            matchGroup = isMemberAssignedToShepherd(m, currentUser);
         } else if (grpFilter !== 'all') {
             matchGroup = Number(m.groupId) === Number(grpFilter);
         }
@@ -4169,6 +4752,9 @@ function renderMembers() {
             const grpName = grp ? grp.name : (m.groupName || '');
             const shepName = grp ? grp.shepherdName : (m.shepherdName || '');
             const isShepherd = (m.role || '').toLowerCase().includes('berger');
+            const isMine = isMemberAssignedToShepherd(m, currentUser);
+            const canEditThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && (isMine || !m.groupId));
+            const canMessageThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && isMine);
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -4190,15 +4776,16 @@ function renderMembers() {
                     ${grpName
                         ? `<div><span class="badge badge-sky"><i class="fa-solid fa-people-roof"></i> ${escapeHtml(grpName)}</span></div>
                            ${shepName ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : ''}`
-                        : '<span style="color:var(--text-tertiary); font-size:0.78rem;">Non assigné</span>'}
+                        : (shepName ? `<div style="font-size:0.74rem; color:var(--text-muted);">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : '<span style="color:var(--text-tertiary); font-size:0.78rem;">Non assigné</span>')}
                 </td>
                 <td><span class="badge badge-beige">${escapeHtml(m.department || 'Général')}</span></td>
                 <td><strong>${projCount}</strong> projet(s)</td>
                 <td><span class="badge ${statusClass}">${escapeHtml(m.status || 'Actif')}</span></td>
-                <td style="text-align:right;">
-                    ${canEdit ? `
+                <td style="text-align:right; white-space:nowrap;">
+                    ${canMessageThisMember ? `<button class="btn btn-outline-whatsapp btn-sm btn-icon-only" onclick="openWhatsAppModal(${m.id})" title="Envoyer un message WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
+                    ${canEditThisMember ? `
                     <button class="btn btn-outline btn-sm btn-icon-only" onclick="openEditMemberModal(${m.id})" title="Modifier"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteMember(${m.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>` : '—'}
+                    <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteMember(${m.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>` : (canMessageThisMember ? '' : '—')}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -4206,7 +4793,7 @@ function renderMembers() {
     }
 
     const badge = document.getElementById('sidebarMembersBadge');
-    if (badge) badge.textContent = AppState.members.length;
+    if (badge) badge.textContent = (roleCat === 'shepherd') ? getAssignedMembersForShepherd(currentUser).length : AppState.members.length;
 }
 
 function openMemberModal() {
@@ -4290,8 +4877,14 @@ async function handleSaveMember(e) {
     renderAll();
 }
 
-function deleteMember(id) {
-    AppState.members = AppState.members.filter(m => Number(m.id) !== Number(id));
+async function deleteMember(id) {
+    const m = AppState.members.find(x => Number(x.id) === Number(id));
+    const ok = await showConfirmDelete({
+        title: 'Supprimer le membre',
+        message: `Voulez-vous vraiment retirer « ${m?.name || 'ce membre'} » du répertoire ?`
+    });
+    if (!ok) return;
+    AppState.members = AppState.members.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
     apiFetch(`/api/members/${id}`, 'DELETE');
@@ -4338,11 +4931,16 @@ function renderUsers() {
         const roleBadge = cat === 'admin' ? 'badge-sky' : cat === 'finance' ? 'badge-green' : cat === 'shepherd' ? 'badge-amber' : 'badge-beige';
         const isSelf = currentUser && String(currentUser.id) === String(u.id);
 
-        const ledGroups = AppState.groups.filter(g => Number(g.shepherdUserId) === Number(u.id) || (g.shepherdName && g.shepherdName.toLowerCase() === (u.name || '').toLowerCase()));
+        const ledGroups = getShepherdLedGroups(u);
+        const assignedCount = cat === 'shepherd' ? getAssignedMembersForShepherd(u).length : 0;
         const memMatch = AppState.members.find(m => m.name.toLowerCase() === (u.name || '').toLowerCase());
-        const attachText = ledGroups.length > 0
-            ? `Berger de : ${ledGroups.map(g => g.name).join(', ')}`
-            : (memMatch && memMatch.groupName ? `Groupe : ${memMatch.groupName}${memMatch.shepherdName ? ` (Berger: ${memMatch.shepherdName})` : ''}` : '—');
+        const attachText = cat === 'shepherd'
+            ? (ledGroups.length > 0
+                ? `Berger de : ${ledGroups.map(g => g.name).join(', ')} (${assignedCount} fidèle(s))`
+                : `${assignedCount} fidèle(s) confié(s)`)
+            : (ledGroups.length > 0
+                ? `Berger de : ${ledGroups.map(g => g.name).join(', ')}`
+                : (memMatch && memMatch.groupName ? `Groupe : ${memMatch.groupName}${memMatch.shepherdName ? ` (Berger: ${memMatch.shepherdName})` : ''}` : '—'));
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -4366,24 +4964,44 @@ function renderUsers() {
     });
 }
 
+function populateUserAssignedMembersCheckboxes(editUser = null) {
+    const box = document.getElementById('mUsrAssignedMembersCheckboxes');
+    if (!box) return;
+    box.innerHTML = '';
+    if (AppState.members.length === 0) {
+        box.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">Aucun membre enregistré pour le moment.</span>';
+        return;
+    }
+    AppState.members.forEach(m => {
+        const checked = editUser ? isMemberAssignedToShepherd(m, editUser) : false;
+        const lbl = document.createElement('label');
+        lbl.className = 'team-check-item';
+        const grpLabel = m.groupName ? ` (${m.groupName})` : '';
+        lbl.innerHTML = `<input type="checkbox" value="${m.id}" ${checked ? 'checked' : ''}> <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(m.name)}${escapeHtml(grpLabel)}</span>`;
+        box.appendChild(lbl);
+    });
+}
+
 function updateUserRoleOptionsUI() {
     const role = document.getElementById('mUsrRole')?.value || '';
     const descEl = document.getElementById('mUsrRoleDesc');
     const churchBox = document.getElementById('mUsrChurchOptionsBox');
     const grpHelp = document.getElementById('mUsrGroupHelp');
+    const bergerBox = document.getElementById('mUsrBergerMembersWrapper');
 
     if (descEl) {
         if (role === 'Chargé des Finances') descEl.textContent = 'Peut gérer les entrées, dépenses, budgets et exports financiers.';
-        else if (role === 'Berger') descEl.textContent = 'Peut gérer les groupes de membres, suivre son groupe assigné et inscrire des membres.';
+        else if (role === 'Berger') descEl.textContent = 'Gère les fidèles/membres qui lui sont confiés et peut leur envoyer directement des messages WhatsApp.';
         else if (role === "Membre d'église") descEl.textContent = 'Accès consultation aux projets, aux membres et à son rattachement.';
         else descEl.textContent = 'Accès complet à tous les modules, y compris la création d\'utilisateurs.';
     }
 
     const isChurchRole = role === 'Berger' || role === "Membre d'église";
     if (churchBox) churchBox.style.display = isChurchRole ? 'block' : 'none';
+    if (bergerBox) bergerBox.style.display = (role === 'Berger') ? 'block' : 'none';
     if (grpHelp) {
         grpHelp.textContent = role === 'Berger'
-            ? 'Si un groupe est choisi, cet utilisateur en sera assigné comme Berger responsable.'
+            ? 'Choisissez un groupe existant ou laissez vide pour créer automatiquement un groupe dédié à ce Berger.'
             : 'Rattacher ce membre d\'église à un groupe (et donc à son Berger).';
     }
 }
@@ -4395,6 +5013,7 @@ function openUserModal() {
     document.getElementById('mUsrPassHint').textContent = '(requis)';
     document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-plus" style="color:var(--sky-primary);"></i> Créer un Utilisateur';
     populateGroupDropdowns();
+    populateUserAssignedMembersCheckboxes(null);
     updateUserRoleOptionsUI();
     openModal('userModalBackdrop');
 }
@@ -4409,9 +5028,54 @@ function openEditUserModal(id) {
     document.getElementById('mUsrPassword').required = false;
     document.getElementById('mUsrPassHint').textContent = '(laisser vide pour conserver)';
     document.getElementById('mUsrRole').value = u.role || "Membre d'église";
+    const ledGrps = getShepherdLedGroups(u);
+    const grpSel = document.getElementById('mUsrGroupId');
+    if (grpSel) grpSel.value = ledGrps[0] ? String(ledGrps[0].id) : '';
+    populateUserAssignedMembersCheckboxes(u);
     document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-pen" style="color:var(--sky-primary);"></i> Modifier l\'Utilisateur';
     updateUserRoleOptionsUI();
     openModal('userModalBackdrop');
+}
+
+async function assignBergerMembersAndGroup(targetUser, grpIdVal, checkedMemberIds) {
+    const name = targetUser.name;
+    let grpObj = grpIdVal ? getGroupById(grpIdVal) : (getShepherdLedGroups(targetUser)[0] || null);
+
+    if (!grpObj && checkedMemberIds.length > 0) {
+        const grpPayload = {
+            name: `Cellule — ${name}`,
+            category: 'Cellule / Église',
+            shepherdName: name,
+            shepherdUserId: targetUser.id,
+            description: `Groupe de fidèles confiés au Berger ${name}`
+        };
+        grpObj = { id: Date.now(), ...grpPayload };
+        AppState.groups.unshift(grpObj);
+        const grpRes = await apiFetch('/api/groups', 'POST', grpPayload);
+        if (grpRes && grpRes.id && !grpRes.localOnly) grpObj.id = grpRes.id;
+    } else if (grpObj) {
+        grpObj.shepherdName = name;
+        grpObj.shepherdUserId = targetUser.id;
+        await apiFetch(`/api/groups/${grpObj.id}`, 'PUT', grpObj);
+    }
+
+    for (const m of AppState.members) {
+        const shouldAssign = checkedMemberIds.includes(Number(m.id));
+        const wasMine = isMemberAssignedToShepherd(m, targetUser);
+        if (shouldAssign) {
+            m.groupId = grpObj ? Number(grpObj.id) : m.groupId;
+            m.groupName = grpObj ? grpObj.name : m.groupName;
+            m.shepherdName = name;
+            apiFetch(`/api/members/${m.id}`, 'PUT', m);
+        } else if (wasMine) {
+            if (grpObj && Number(m.groupId) === Number(grpObj.id)) {
+                m.groupId = null;
+                m.groupName = '';
+            }
+            m.shepherdName = '';
+            apiFetch(`/api/members/${m.id}`, 'PUT', m);
+        }
+    }
 }
 
 async function handleSaveUser(e) {
@@ -4422,6 +5086,7 @@ async function handleSaveUser(e) {
     const role = document.getElementById('mUsrRole').value;
     const grpIdVal = document.getElementById('mUsrGroupId')?.value || '';
     const addAsMember = document.getElementById('mUsrAddAsMember')?.checked;
+    const checkedMemberIds = Array.from(document.querySelectorAll('#mUsrAssignedMembersCheckboxes input:checked')).map(c => Number(c.value));
 
     const payload = { name, role };
     if (password && password.trim()) payload.password = password.trim();
@@ -4434,8 +5099,11 @@ async function handleSaveUser(e) {
         }
         const u = AppState.users.find(x => Number(x.id) === Number(id));
         if (u) Object.assign(u, { name, role });
+        if (role === 'Berger' && u) {
+            await assignBergerMembersAndGroup(u, grpIdVal, checkedMemberIds);
+        }
         saveLocalCache();
-        showToast('success', 'Compte utilisateur mis à jour.');
+        showToast('success', role === 'Berger' ? `Berger ${name} et ses ${checkedMemberIds.length} fidèle(s) mis à jour.` : 'Compte utilisateur mis à jour.');
     } else {
         const res = await apiFetch('/api/users', 'POST', payload);
         if (res && res.__apiError) {
@@ -4449,13 +5117,11 @@ async function handleSaveUser(e) {
             AppState.shepherds.push({ id: createdUser.id, name, role });
         }
 
-        const grpObj = grpIdVal ? getGroupById(grpIdVal) : null;
-        if (role === 'Berger' && grpObj) {
-            grpObj.shepherdName = name;
-            grpObj.shepherdUserId = createdUser.id;
-            apiFetch(`/api/groups/${grpObj.id}`, 'PUT', grpObj);
+        if (role === 'Berger') {
+            await assignBergerMembersAndGroup(createdUser, grpIdVal, checkedMemberIds);
         }
 
+        const grpObj = grpIdVal ? getGroupById(grpIdVal) : (role === 'Berger' ? getShepherdLedGroups(createdUser)[0] : null);
         if ((role === 'Berger' || role === "Membre d'église") && addAsMember) {
             const memPayload = {
                 name,
@@ -4474,7 +5140,9 @@ async function handleSaveUser(e) {
         }
 
         saveLocalCache();
-        showToast('success', `Utilisateur ${name} (${role}) créé.`);
+        showToast('success', role === 'Berger'
+            ? `Berger ${name} créé avec ${checkedMemberIds.length} fidèle(s) confié(s).`
+            : `Utilisateur ${name} (${role}) créé.`);
     }
 
     closeModal('userModalBackdrop');
@@ -4482,12 +5150,19 @@ async function handleSaveUser(e) {
 }
 
 async function deleteUser(id) {
+    const u = AppState.users.find(x => Number(x.id) === Number(id));
+    const ok = await showConfirmDelete({
+        title: 'Supprimer l\'utilisateur',
+        message: `Voulez-vous vraiment supprimer le compte « ${u?.name || 'sélectionné'} » (${u?.role || ''}) ?`,
+        sub: 'Cet utilisateur ne pourra plus se connecter à la plateforme.'
+    });
+    if (!ok) return;
     const res = await apiFetch(`/api/users/${id}`, 'DELETE');
     if (res && res.__apiError) {
         showToast('error', res.__apiError);
         return;
     }
-    AppState.users = AppState.users.filter(u => Number(u.id) !== Number(id));
+    AppState.users = AppState.users.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
     showToast('info', 'Utilisateur supprimé.');
@@ -4741,8 +5416,14 @@ async function handleSaveFinance(e) {
     renderAll();
 }
 
-function deleteFinance(id) {
-    AppState.finances = AppState.finances.filter(f => Number(f.id) !== Number(id));
+async function deleteFinance(id) {
+    const f = AppState.finances.find(x => Number(x.id) === Number(id));
+    const ok = await showConfirmDelete({
+        title: 'Supprimer l\'écriture financière',
+        message: `Voulez-vous vraiment supprimer l'opération « ${f?.desc || f?.label || 'sélectionnée'} » (${formatMoney(f?.amount || 0)}) ?`
+    });
+    if (!ok) return;
+    AppState.finances = AppState.finances.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
     apiFetch(`/api/finances/${id}`, 'DELETE');
@@ -4808,6 +5489,42 @@ function renderDashboard() {
     set('kpiProjectsSpent', formatMoney(totalProjSpent));
     set('kpiDashSolde', fmtNum(entrees - sorties));
     set('kpiDashEntrees', formatMoney(entrees));
+
+    // Espace Berger sur Tableau de Bord
+    const bergerDash = document.getElementById('dashBergerSection');
+    const bergerList = document.getElementById('dashBergerMembersList');
+    const bergerSub = document.getElementById('dashBergerSubtitle');
+    if (bergerDash && bergerList) {
+        const isBerger = getUserRoleCategory(currentUser?.role) === 'shepherd';
+        if (isBerger) {
+            const myGroups = getShepherdLedGroups(currentUser);
+            const myMembers = getAssignedMembersForShepherd(currentUser);
+            bergerDash.style.display = 'block';
+            if (bergerSub) {
+                const grpText = myGroups.length > 0 ? `Groupe(s) : ${myGroups.map(g => g.name).join(', ')} · ` : '';
+                bergerSub.textContent = `${grpText}${myMembers.length} fidèle(s) confié(s) à votre suivi.`;
+            }
+            if (myMembers.length === 0) {
+                bergerList.innerHTML = '<p style="font-size:0.84rem; color:var(--text-muted);">Aucun fidèle ne vous est encore confié. Demandez à l\'administrateur de vous assigner des fidèles ou ajoutez-en un dans votre groupe.</p>';
+            } else {
+                bergerList.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap:10px;">
+                    ${myMembers.map(m => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid var(--border-beige); border-radius:var(--radius-sm); background:var(--bg-beige-subtle);">
+                            <div style="min-width:0;">
+                                <strong style="display:block; font-size:0.86rem; color:var(--text-black); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.name)}</strong>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(m.phone || 'Téléphone non renseigné')}${m.groupName ? ` · ${escapeHtml(m.groupName)}` : ''}</span>
+                            </div>
+                            <button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal(${m.id})" title="Envoyer sur WhatsApp" style="flex-shrink:0;">
+                                <i class="fa-brands fa-whatsapp"></i> Écrire
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>`;
+            }
+        } else {
+            bergerDash.style.display = 'none';
+        }
+    }
 
     // Résumé des 4 derniers projets
     const projBox = document.getElementById('dashProjectsSummaryList');
@@ -4915,10 +5632,237 @@ function handleBackdropClick(e, id) { if (e.target.id === id) closeModal(id); }
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        if (document.getElementById('confirmActionModalBackdrop')?.classList.contains('open')) {
+            resolveConfirmModal(false);
+            return;
+        }
         document.querySelectorAll('.modal-backdrop.open').forEach(b => b.classList.remove('open'));
         closeSidebarMobile();
     }
 });
+
+/* ==========================================================================
+   THÈME CLAIR / SOMBRE & CONFIRMATION DE SUPPRESSION
+   ========================================================================== */
+function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0b1120' : '#0ea5e9');
+
+    const iconCls = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    const labelText = isDark ? 'Clair' : 'Sombre';
+
+    ['topbarThemeBtn', 'loginThemeBtn'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const ic = btn.querySelector('i');
+        const txt = btn.querySelector('.theme-btn-text');
+        if (ic) ic.className = iconCls;
+        if (txt) txt.textContent = labelText;
+        btn.title = isDark ? 'Passer en mode clair' : 'Passer en mode sombre';
+    });
+
+    const settBtn = document.getElementById('settingsThemeBtn');
+    if (settBtn) {
+        settBtn.innerHTML = `<i class="${iconCls}"></i> ${isDark ? 'Mode Clair' : 'Mode Sombre'}`;
+    }
+}
+
+function initTheme() {
+    const saved = localStorage.getItem(STORAGE_KEYS.theme);
+    if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+    } else {
+        applyTheme('light');
+    }
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+
+let confirmModalResolver = null;
+
+function showConfirmDelete({ title = 'Confirmer la suppression', message = 'Voulez-vous vraiment supprimer cet élément ?', sub = 'Cette action est définitive et ne peut pas être annulée.', confirmLabel = 'Oui, supprimer' } = {}) {
+    return new Promise((resolve) => {
+        if (confirmModalResolver) confirmModalResolver(false);
+        confirmModalResolver = resolve;
+
+        const titleEl = document.getElementById('confirmModalTitle');
+        const msgEl = document.getElementById('confirmModalMessage');
+        const subEl = document.getElementById('confirmModalSub');
+        const okBtn = document.getElementById('confirmOkBtn');
+
+        if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation" style="color:#dc2626;"></i> ${escapeHtml(title)}`;
+        if (msgEl) msgEl.textContent = message;
+        if (subEl) subEl.textContent = sub;
+        if (okBtn) okBtn.innerHTML = `<i class="fa-solid fa-trash"></i> ${escapeHtml(confirmLabel)}`;
+
+        openModal('confirmActionModalBackdrop');
+    });
+}
+
+function resolveConfirmModal(result) {
+    closeModal('confirmActionModalBackdrop');
+    if (confirmModalResolver) {
+        const fn = confirmModalResolver;
+        confirmModalResolver = null;
+        fn(Boolean(result));
+    }
+}
+
+function handleConfirmBackdropClick(e) {
+    if (e.target && e.target.id === 'confirmActionModalBackdrop') {
+        resolveConfirmModal(false);
+    }
+}
+
+/* ==========================================================================
+   MESSAGERIE WHATSAPP DIRECTE (BERGER -> FIDÈLE ASSIGNÉ)
+   ========================================================================== */
+function formatWhatsAppPhone(raw) {
+    let digits = String(raw || '').replace(/[^\d+]/g, '');
+    if (digits.startsWith('+')) digits = digits.slice(1);
+    else if (digits.startsWith('00')) digits = digits.slice(2);
+    else if (digits.startsWith('0') && digits.length >= 9 && digits.length <= 10) {
+        digits = '243' + digits.slice(1);
+    }
+    return digits.replace(/\D/g, '');
+}
+
+function getWhatsAppEligibleMembers() {
+    const roleCat = getUserRoleCategory(currentUser?.role);
+    if (roleCat === 'shepherd') {
+        const assigned = getAssignedMembersForShepherd(currentUser);
+        return assigned.length > 0 ? assigned : AppState.members;
+    }
+    return AppState.members;
+}
+
+function renderWhatsAppHistory() {
+    const box = document.getElementById('waRecentHistoryBox');
+    const list = document.getElementById('waRecentHistoryList');
+    if (!box || !list) return;
+    const hist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.waHistory), []);
+    if (!Array.isArray(hist) || hist.length === 0) {
+        box.style.display = 'none';
+        return;
+    }
+    box.style.display = 'block';
+    list.innerHTML = hist.slice(0, 5).map(item => `
+        <div style="padding:7px 10px; border:1px solid var(--border-beige); border-radius:var(--radius-xs); background:var(--bg-beige-subtle); font-size:0.77rem;">
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+                <strong>${escapeHtml(item.memberName)}</strong>
+                <span style="color:var(--text-tertiary);">${escapeHtml(item.date)}</span>
+            </div>
+            <div style="color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.message)}</div>
+        </div>
+    `).join('');
+}
+
+function openWhatsAppModal(memberId = null) {
+    const sel = document.getElementById('waMemberSelect');
+    const phoneInp = document.getElementById('waPhoneInput');
+    const msgInp = document.getElementById('waMessageInput');
+    if (!sel) return;
+
+    const list = getWhatsAppEligibleMembers();
+    sel.innerHTML = '<option value="">— Choisir un fidèle —</option>';
+    list.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = String(m.id);
+        opt.textContent = `${m.name}${m.phone ? ` (${m.phone})` : ' (sans numéro)'}`;
+        sel.appendChild(opt);
+    });
+
+    if (memberId) {
+        sel.value = String(memberId);
+        handleWhatsAppMemberChange(memberId);
+    } else if (list.length > 0) {
+        sel.value = String(list[0].id);
+        handleWhatsAppMemberChange(list[0].id);
+    } else if (phoneInp) {
+        phoneInp.value = '';
+    }
+
+    if (msgInp && !msgInp.value) {
+        const target = AppState.members.find(m => Number(m.id) === Number(sel.value));
+        msgInp.value = target
+            ? `Bonjour ${target.name}, que la paix du Seigneur soit avec vous ! `
+            : 'Bonjour, que la paix du Seigneur soit avec vous ! ';
+    }
+
+    renderWhatsAppHistory();
+    openModal('whatsappModalBackdrop');
+}
+
+function handleWhatsAppMemberChange(memberId) {
+    const m = AppState.members.find(x => Number(x.id) === Number(memberId));
+    const phoneInp = document.getElementById('waPhoneInput');
+    if (phoneInp) phoneInp.value = m?.phone || '';
+}
+
+function applyWhatsAppTemplate(type) {
+    const sel = document.getElementById('waMemberSelect');
+    const m = AppState.members.find(x => Number(x.id) === Number(sel?.value));
+    const firstName = m?.name ? ` ${m.name}` : '';
+    const sender = currentUser?.name || 'votre Berger';
+    const msgInp = document.getElementById('waMessageInput');
+    if (!msgInp) return;
+
+    if (type === 'salutation') {
+        msgInp.value = `Bonjour${firstName}, c'est ${sender}. Que la grâce et la paix de Dieu vous accompagnent aujourd'hui. Nous prions pour vous !`;
+    } else if (type === 'cellule') {
+        msgInp.value = `Bonjour${firstName}, petit rappel fraternel de la part de ${sender} pour notre prochaine rencontre / temps de prière. Votre présence est importante !`;
+    } else if (type === 'nouvelles') {
+        msgInp.value = `Shalom${firstName}, c'est ${sender}. Comment allez-vous ainsi que toute la famille ? N'hésitez pas à me partager vos sujets de prière.`;
+    }
+    msgInp.focus();
+}
+
+function handleSendWhatsAppMessage(e) {
+    e.preventDefault();
+    const selId = document.getElementById('waMemberSelect')?.value;
+    const rawPhone = (document.getElementById('waPhoneInput')?.value || '').trim();
+    const message = (document.getElementById('waMessageInput')?.value || '').trim();
+    const digits = formatWhatsAppPhone(rawPhone);
+
+    if (!digits || digits.length < 8) {
+        showToast('error', 'Veuillez saisir un numéro WhatsApp valide (ex: +243...).');
+        return;
+    }
+    if (!message) {
+        showToast('error', 'Veuillez écrire un message avant d\'envoyer.');
+        return;
+    }
+
+    const member = AppState.members.find(m => Number(m.id) === Number(selId));
+    if (member && !member.phone && rawPhone) {
+        member.phone = rawPhone;
+        saveLocalCache();
+        apiFetch(`/api/members/${member.id}`, 'PUT', member);
+    }
+
+    const hist = safeJsonParse(localStorage.getItem(STORAGE_KEYS.waHistory), []);
+    hist.unshift({
+        memberName: member?.name || rawPhone,
+        phone: rawPhone,
+        message,
+        date: new Date().toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    });
+    localStorage.setItem(STORAGE_KEYS.waHistory, JSON.stringify(hist.slice(0, 20)));
+
+    const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+    const popup = window.open(waUrl, '_blank', 'noopener');
+    if (!popup) window.location.href = waUrl;
+
+    showToast('success', `Ouverture de WhatsApp pour ${member?.name || rawPhone}...`);
+    renderWhatsAppHistory();
+}
 
 function handleGlobalSearch(query) {
     if (!query || query.trim().length < 2) return;
@@ -4967,6 +5911,7 @@ function formatDateFR(isoDate) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     initPwaFeatures();
     applySettingsToUI();
     renderAll();

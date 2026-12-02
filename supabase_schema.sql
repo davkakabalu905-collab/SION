@@ -28,10 +28,13 @@ CREATE TABLE IF NOT EXISTS projects (
     lead_name TEXT DEFAULT '',
     team_members JSONB DEFAULT '[]'::jsonb,
     tasks JSONB DEFAULT '[]'::jsonb,
+    contributions JSONB DEFAULT '[]'::jsonb,
     start_date TEXT DEFAULT '',
     deadline TEXT DEFAULT '',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE projects ADD COLUMN IF NOT EXISTS contributions JSONB DEFAULT '[]'::jsonb;
 
 -- 3. Table Groupes de Membres & Bergers Assignés
 CREATE TABLE IF NOT EXISTS member_groups (
@@ -72,6 +75,8 @@ CREATE TABLE IF NOT EXISTS finances (
     id BIGSERIAL PRIMARY KEY,
     type TEXT NOT NULL DEFAULT 'Entrée',
     amount NUMERIC NOT NULL DEFAULT 0,
+    currency TEXT DEFAULT 'FC',
+    contributor_name TEXT DEFAULT '',
     label TEXT NOT NULL,
     cat TEXT DEFAULT 'Général',
     project_id BIGINT,
@@ -84,6 +89,8 @@ CREATE TABLE IF NOT EXISTS finances (
 ALTER TABLE finances ADD COLUMN IF NOT EXISTS cat TEXT DEFAULT 'Général';
 ALTER TABLE finances ADD COLUMN IF NOT EXISTS project_id BIGINT;
 ALTER TABLE finances ADD COLUMN IF NOT EXISTS project_name TEXT DEFAULT '';
+ALTER TABLE finances ADD COLUMN IF NOT EXISTS currency TEXT DEFAULT 'FC';
+ALTER TABLE finances ADD COLUMN IF NOT EXISTS contributor_name TEXT DEFAULT '';
 
 -- 6. Table Paramètres Globaux (Nom d'organisation, Devise)
 CREATE TABLE IF NOT EXISTS app_settings (
