@@ -1913,7 +1913,7 @@
                             <div class="kpi-trend"><span class="trend-highlight" id="kpiProjectsActive">0</span> en cours · <span id="kpiProjectsDone">0</span> terminé(s)</div>
                         </div>
 
-                        <div class="kpi-card">
+                        <div class="kpi-card" id="dashKpiMembersCard">
                             <div class="kpi-top">
                                 <span class="kpi-label">Membres</span>
                                 <div class="kpi-icon-box"><i class="fa-solid fa-users"></i></div>
@@ -1922,7 +1922,7 @@
                             <div class="kpi-trend"><span class="trend-highlight" id="kpiMembersActive">0</span> actif(s) dans l'équipe</div>
                         </div>
 
-                        <div class="kpi-card">
+                        <div class="kpi-card" id="dashKpiProjectsBudgetCard">
                             <div class="kpi-top">
                                 <span class="kpi-label">Budget Projets</span>
                                 <div class="kpi-icon-box"><i class="fa-solid fa-chart-line"></i></div>
@@ -1931,7 +1931,7 @@
                             <div class="kpi-trend">Consommé : <span class="trend-highlight" id="kpiProjectsSpent">0 FC</span></div>
                         </div>
 
-                        <div class="kpi-card">
+                        <div class="kpi-card" id="dashKpiSoldeCard">
                             <div class="kpi-top">
                                 <span class="kpi-label">Solde Trésorerie</span>
                                 <div class="kpi-icon-box"><i class="fa-solid fa-vault"></i></div>
@@ -1966,7 +1966,7 @@
                             <div id="dashProjectsSummaryList"></div>
                         </div>
 
-                        <div class="card">
+                        <div class="card" id="dashFinanceSummaryCard">
                             <div class="card-header-clean">
                                 <h3><i class="fa-solid fa-scale-balanced"></i> Équilibre Financier & Budgets</h3>
                                 <button class="btn btn-outline btn-sm" onclick="switchView('view-finance')">Journal</button>
@@ -1976,7 +1976,7 @@
                     </div>
 
                     <!-- Actions Rapides -->
-                    <div class="card">
+                    <div class="card" id="dashQuickActionsCard">
                         <div class="card-header-clean">
                             <h3><i class="fa-solid fa-bolt"></i> Actions Rapides</h3>
                         </div>
@@ -2335,7 +2335,7 @@
 
                     <div class="grid-2col">
                         <!-- Organisation & Devise -->
-                        <div class="card">
+                        <div class="card" id="settingsOrgCurrencyCard">
                             <div class="card-header-clean">
                                 <h3><i class="fa-solid fa-coins"></i> Organisation & Devise</h3>
                             </div>
@@ -2387,7 +2387,7 @@
                                     <button type="button" class="btn btn-primary btn-sm" onclick="triggerPwaInstall()">
                                         <i class="fa-solid fa-download"></i> Installer l'Application
                                     </button>
-                                    <button type="button" class="btn btn-outline btn-sm" onclick="exportAllDataJson()">
+                                    <button type="button" class="btn btn-outline btn-sm" id="btnExportJson" onclick="exportAllDataJson()">
                                         <i class="fa-solid fa-file-export"></i> Sauvegarde JSON
                                     </button>
                                     <button type="button" class="btn btn-outline btn-sm" onclick="syncAllDataFromBackend(true)">
@@ -3203,6 +3203,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable_D1AZ0OAVC-0JRzpuKkxbNA_l8f6Kt71';
 const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+const supabaseAuthSignupClient = (window.supabase && typeof window.supabase.createClient === 'function')
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } })
+    : null;
 
 function getBcrypt() {
     return (window.dcodeIO && window.dcodeIO.bcrypt) ? window.dcodeIO.bcrypt : (window.bcrypt || null);
@@ -3304,38 +3307,82 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
     const resource = parts[1];
     const idParam = parts[2];
 
-    // 1. AUTH LOGIN
+    // 1. AUTH LOGIN (NIVEAU 2 : SUPABASE AUTH + MIGRATION TRANSPARENTE)
     if (resource === 'auth' && idParam === 'login' && method === 'POST') {
         const identifier = ((body?.username || body?.name || body?.email || '') + '').trim();
         const password = ((body?.password || '') + '').trim();
         if (!identifier || !password) return { error: 'Nom et mot de passe requis.' };
 
-        await ensureDefaultAdminInSupabase();
+        // A. Résoudre l'email interne via RPC sécurisé (n'expose jamais les mots de passe)
+        let resolvedEmail = null;
+        try {
+            const { data: rpcEmail } = await sb.rpc('resolve_login_email', { p_username: identifier });
+            if (rpcEmail) resolvedEmail = rpcEmail;
+        } catch (e) {}
 
-        const cleanLogin = identifier.toLowerCase();
-        const safeVal = identifier.replace(/[,()]/g, '').trim();
-        let query = sb.from('users').select('*');
-        if (cleanLogin === 'admin') {
-            query = query.or('name.ilike.Administrateur Principal,name.ilike.admin,email.ilike.admin@gestionpro.org');
-        } else {
-            query = query.or(`name.ilike.${safeVal},email.ilike.${safeVal}`);
+        // B. Connexion officielle Supabase Auth (délivre un vrai JWT signé pour RLS)
+        if (resolvedEmail) {
+            const { data: authData, error: authErr } = await sb.auth.signInWithPassword({
+                email: resolvedEmail,
+                password
+            });
+            if (authData && authData.session && authData.user) {
+                const { data: profileRows } = await sb.from('users')
+                    .select('id, email, name, role, avatar, auth_uid')
+                    .eq('email', resolvedEmail)
+                    .limit(1);
+                let profile = profileRows && profileRows[0];
+                if (!profile) {
+                    const { data: legUser } = await sb.rpc('verify_legacy_login', { p_username: identifier, p_password: password });
+                    if (legUser && legUser.id) {
+                        await sb.rpc('link_user_auth_uid', { p_user_id: legUser.id });
+                        profile = legUser;
+                    }
+                } else if (!profile.auth_uid) {
+                    await sb.rpc('link_user_auth_uid', { p_user_id: profile.id });
+                }
+                if (profile) {
+                    return {
+                        success: true,
+                        token: authData.session.access_token,
+                        user: { id: profile.id, email: profile.email, name: profile.name, role: profile.role, avatar: profile.avatar }
+                    };
+                }
+            } else if (authErr && (authErr.message || '').toLowerCase().includes('email not confirmed')) {
+                return { error: 'Activez la connexion immédiate : dans Supabase > Authentication > Providers > Email, désactivez « Confirm email ».' };
+            }
         }
-        const { data: rows, error } = await query.limit(1);
-        if (error) return { error: 'Erreur de connexion Supabase.' };
-        const user = rows && rows[0];
-        if (!user) return { error: 'Nom ou mot de passe incorrect.' };
 
-        const isDefaultAdmin = user.email === 'admin@gestionpro.org' || user.email === 'pasteur@sentinelles-sion.org';
-        const valid = verifyPasswordClient(password, user.password) ||
-            (isDefaultAdmin && (password === 'Admin2025!' || password === 'Pasteur2025!'));
+        // C. Migration automatique d'un compte existant vers Supabase Auth
+        try {
+            const { data: legacyUser, error: legErr } = await sb.rpc('verify_legacy_login', {
+                p_username: identifier,
+                p_password: password
+            });
+            if (!legErr && legacyUser && legacyUser.email) {
+                const { data: signUpData, error: signUpErr } = await sb.auth.signUp({
+                    email: legacyUser.email,
+                    password,
+                    options: { data: { name: legacyUser.name, role: legacyUser.role } }
+                });
+                if (!signUpErr && signUpData && signUpData.session) {
+                    await sb.rpc('link_user_auth_uid', { p_user_id: legacyUser.id });
+                    return {
+                        success: true,
+                        token: signUpData.session.access_token,
+                        user: { id: legacyUser.id, email: legacyUser.email, name: legacyUser.name, role: legacyUser.role, avatar: legacyUser.avatar }
+                    };
+                }
+                if (signUpData && signUpData.user && !signUpData.session) {
+                    return { error: 'Compte prêt pour la sécurité Niveau 2 : désactivez « Confirm email » dans Supabase > Authentication > Providers > Email puis reconnectez-vous.' };
+                }
+                if (signUpErr && (signUpErr.message || '').toLowerCase().includes('already registered')) {
+                    return { error: 'Mot de passe incorrect.' };
+                }
+            }
+        } catch (e) {}
 
-        if (!valid) return { error: 'Nom ou mot de passe incorrect.' };
-
-        return {
-            success: true,
-            token: `sb-session-${user.id}-${Date.now()}`,
-            user: { id: user.id, email: user.email, name: user.name, role: user.role, avatar: user.avatar }
-        };
+        return { error: 'Nom ou mot de passe incorrect.' };
     }
 
     // 2. SHEPHERDS LIST
@@ -3367,16 +3414,30 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             if (dup && dup.length > 0) return { __apiError: 'Un utilisateur avec ce nom existe déjà.' };
 
             const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '') || 'user';
-            const internalEmail = `${slug}.${Date.now()}@local.user`;
+            const internalEmail = `${slug}.${Date.now()}@sion.local`;
             const initials = cleanName.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'UT';
 
-            const { data, error } = await sb.from('users').insert([{
+            let authUid = null;
+            if (supabaseAuthSignupClient) {
+                const { data: suData, error: suErr } = await supabaseAuthSignupClient.auth.signUp({
+                    email: internalEmail,
+                    password: pass,
+                    options: { data: { name: cleanName, role: (body?.role || "Membre d'église").trim() } }
+                });
+                if (suErr) return { __apiError: suErr.message || 'Erreur création compte Auth.' };
+                authUid = suData?.user?.id || null;
+            }
+
+            const insertRow = {
                 email: internalEmail,
                 password: hashPasswordClient(pass),
                 name: cleanName,
                 role: (body?.role || "Membre d'église").trim(),
                 avatar: initials
-            }]).select('id, email, name, role, avatar, created_at');
+            };
+            if (authUid) insertRow.auth_uid = authUid;
+
+            const { data, error } = await sb.from('users').insert([insertRow]).select('id, email, name, role, avatar, created_at');
 
             if (error) return { __apiError: formatSupabaseError(error, 'users') };
             return data && data[0];
@@ -3717,6 +3778,25 @@ function applyRolePermissions() {
     const dashActions = document.querySelector('#view-dashboard .page-actions');
     if (dashActions) dashActions.style.display = (cat === 'admin') ? 'flex' : 'none';
 
+    // Confidentialité Dashboard & Paramètres (Niveau 1)
+    const showFinDash = (cat === 'admin' || cat === 'finance');
+    const showMemDash = (cat === 'admin' || cat === 'shepherd');
+    const elBud = document.getElementById('dashKpiProjectsBudgetCard');
+    const elSol = document.getElementById('dashKpiSoldeCard');
+    const elFinSum = document.getElementById('dashFinanceSummaryCard');
+    const elMemKpi = document.getElementById('dashKpiMembersCard');
+    const elQuick = document.getElementById('dashQuickActionsCard');
+    const elOrgCard = document.getElementById('settingsOrgCurrencyCard');
+    const elExportBtn = document.getElementById('btnExportJson');
+
+    if (elBud) elBud.style.display = showFinDash ? 'flex' : 'none';
+    if (elSol) elSol.style.display = showFinDash ? 'flex' : 'none';
+    if (elFinSum) elFinSum.style.display = showFinDash ? 'block' : 'none';
+    if (elMemKpi) elMemKpi.style.display = showMemDash ? 'flex' : 'none';
+    if (elQuick) elQuick.style.display = (cat === 'admin') ? 'block' : 'none';
+    if (elOrgCard) elOrgCard.style.display = (cat === 'admin') ? 'block' : 'none';
+    if (elExportBtn) elExportBtn.style.display = (cat === 'admin') ? 'inline-flex' : 'none';
+
     // Rediriger si la vue active n'est pas autorisée
     if (AppState.currentView === 'view-users' && cat !== 'admin') {
         switchView('view-dashboard');
@@ -3781,22 +3861,6 @@ async function handleLoginSubmit(e) {
             return;
         }
 
-        const cleanName = username.toLowerCase();
-        const isOfflineFallback =
-            (cleanName === 'admin' || cleanName.includes('administrateur') || cleanName.includes('pasteur') || cleanName.includes('gestionpro')) &&
-            (password === 'Admin2025!' || password === 'admin2025' || password === 'Pasteur2025!');
-
-        if (isOfflineFallback) {
-            applyLoginSuccess({
-                id: 1,
-                email: 'admin@gestionpro.org',
-                name: 'Administrateur Principal',
-                role: 'Administrateur',
-                avatar: 'AP'
-            });
-            return;
-        }
-
         if (errBox) {
             errBox.textContent = (res && res.error) ? res.error : 'Nom ou mot de passe incorrect.';
             errBox.style.display = 'block';
@@ -3809,13 +3873,32 @@ async function handleLoginSubmit(e) {
     }
 }
 
-function handleLogout(notify = true) {
+async function handleLogout(notify = true) {
     authToken = '';
     currentUser = null;
-    localStorage.removeItem(STORAGE_KEYS.token);
-    localStorage.removeItem(STORAGE_KEYS.user);
+    shepherdDefaultFilterApplied = false;
+    AppState.projects = [];
+    AppState.members = [];
+    AppState.groups = [];
+    AppState.finances = [];
+    AppState.users = [];
+    AppState.shepherds = [];
+
+    [
+        STORAGE_KEYS.token,
+        STORAGE_KEYS.user,
+        STORAGE_KEYS.projects,
+        STORAGE_KEYS.members,
+        STORAGE_KEYS.groups,
+        STORAGE_KEYS.finances,
+        STORAGE_KEYS.users,
+        STORAGE_KEYS.shepherds,
+        STORAGE_KEYS.waHistory
+    ].forEach(k => localStorage.removeItem(k));
+
+    try { await supabaseClient?.auth?.signOut(); } catch (e) {}
     document.getElementById('loginPortalOverlay')?.classList.remove('hidden');
-    if (notify) showToast('info', 'Session fermée.');
+    if (notify) showToast('info', 'Session fermée et cache nettoyé.');
 }
 
 function updateUserDisplay() {
@@ -3866,31 +3949,30 @@ function checkAuthSession() {
    ========================================================================== */
 async function syncAllDataFromBackend(showFeedback = false) {
     const roleCat = getUserRoleCategory(currentUser?.role);
+    const canSeeMembers = roleCat === 'admin' || roleCat === 'shepherd' || roleCat === 'member';
+    const canSeeFinances = roleCat === 'admin' || roleCat === 'finance';
+
     const reqs = [
         apiFetch('/api/projects'),
-        apiFetch('/api/members'),
-        apiFetch('/api/groups'),
-        (roleCat === 'admin' || roleCat === 'finance') ? apiFetch('/api/finances') : Promise.resolve(null),
+        canSeeMembers ? apiFetch('/api/members') : Promise.resolve([]),
+        canSeeMembers ? apiFetch('/api/groups') : Promise.resolve([]),
+        canSeeFinances ? apiFetch('/api/finances') : Promise.resolve([]),
         apiFetch('/api/settings'),
-        apiFetch('/api/shepherds'),
-        (roleCat === 'admin') ? apiFetch('/api/users') : Promise.resolve(null)
+        (roleCat === 'admin' || roleCat === 'shepherd') ? apiFetch('/api/shepherds') : Promise.resolve([]),
+        (roleCat === 'admin') ? apiFetch('/api/users') : Promise.resolve([])
     ];
 
     const [projs, mems, grps, fins, sett, sheps, usrs] = await Promise.all(reqs);
 
-    if (Array.isArray(projs) && (projs.length > 0 || AppState.projects.length === 0)) {
-        AppState.projects = projs;
-    }
-    if (Array.isArray(mems)) AppState.members = mems;
-    if (Array.isArray(grps) && (grps.length > 0 || AppState.groups.length === 0)) {
-        AppState.groups = grps;
-    }
-    if (Array.isArray(fins)) AppState.finances = fins;
+    if (Array.isArray(projs)) AppState.projects = projs;
+    AppState.members = canSeeMembers ? (Array.isArray(mems) ? mems : AppState.members) : [];
+    AppState.groups = canSeeMembers ? (Array.isArray(grps) ? grps : AppState.groups) : [];
+    AppState.finances = canSeeFinances ? (Array.isArray(fins) ? fins : AppState.finances) : [];
     if (sett && typeof sett === 'object' && !sett.__apiError && (sett.orgName || sett.currency)) {
         AppState.settings = { ...AppState.settings, ...sett };
     }
-    if (Array.isArray(sheps)) AppState.shepherds = sheps;
-    if (Array.isArray(usrs)) AppState.users = usrs;
+    AppState.shepherds = (roleCat === 'admin' || roleCat === 'shepherd') ? (Array.isArray(sheps) ? sheps : AppState.shepherds) : [];
+    AppState.users = (roleCat === 'admin') ? (Array.isArray(usrs) ? usrs : AppState.users) : [];
 
     saveLocalCache();
     applySettingsToUI();
@@ -4319,13 +4401,25 @@ function renderProjectContributionsList(project) {
     const listEl = document.getElementById('contribListContainer');
     if (!listEl) return;
 
-    const contribs = Array.isArray(project.contributions) ? project.contributions : [];
+    const roleCat = getUserRoleCategory(currentUser?.role);
+    const canSeeAllContribs = roleCat === 'admin' || roleCat === 'finance';
+    const allContribs = Array.isArray(project.contributions) ? project.contributions : [];
+    const myName = (currentUser?.name || '').trim().toLowerCase();
+    const contribs = canSeeAllContribs
+        ? allContribs
+        : allContribs.filter(c =>
+            (c.recordedBy && c.recordedBy.trim().toLowerCase() === myName) ||
+            (c.contributorName && c.contributorName.trim().toLowerCase() === myName)
+        );
+
     if (contribs.length === 0) {
-        listEl.innerHTML = '<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:14px;">Aucune contribution enregistrée pour ce projet pour le moment.</p>';
+        listEl.innerHTML = canSeeAllContribs
+            ? '<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:14px;">Aucune contribution enregistrée pour ce projet pour le moment.</p>'
+            : '<p style="font-size:0.82rem; color:var(--text-muted); text-align:center; padding:14px;">Confidentialité activée : seules vos propres contributions s\'affichent ici.</p>';
         return;
     }
 
-    const canDel = ['admin', 'finance', 'shepherd'].includes(getUserRoleCategory(currentUser?.role));
+    const canDel = roleCat === 'admin' || roleCat === 'finance';
     listEl.innerHTML = contribs.map(c => {
         const isUsd = (c.currency || 'FC').toUpperCase() === 'USD';
         const amtLabel = `${(Number(c.amount) || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${isUsd ? 'USD ($)' : 'FC'}`;
@@ -4366,8 +4460,7 @@ async function handleAddProjectContribution(e) {
         return;
     }
 
-    if (!Array.isArray(p.contributions)) p.contributions = [];
-    p.contributions.unshift({
+    const newContrib = {
         id: Date.now(),
         contributorName,
         amount,
@@ -4376,10 +4469,26 @@ async function handleAddProjectContribution(e) {
         date,
         note,
         recordedBy: currentUser?.name || ''
-    });
+    };
+
+    if (!Array.isArray(p.contributions)) p.contributions = [];
+    p.contributions.unshift(newContrib);
 
     saveLocalCache();
-    apiFetch(`/api/projects/${p.id}`, 'PUT', p);
+    if (supabaseClient) {
+        try {
+            const { error } = await supabaseClient.rpc('add_project_contribution', {
+                p_project_id: p.id,
+                p_contrib: newContrib
+            });
+            if (error && getUserRoleCategory(currentUser?.role) === 'admin') {
+                apiFetch(`/api/projects/${p.id}`, 'PUT', p);
+            }
+        } catch (err) {}
+    } else {
+        apiFetch(`/api/projects/${p.id}`, 'PUT', p);
+    }
+
     renderProjectContributionsList(p);
     renderAll();
 
@@ -4745,6 +4854,16 @@ function renderMembers() {
     const canEdit = roleCat === 'admin' || roleCat === 'shepherd';
 
     const filtered = AppState.members.filter(m => {
+        if (roleCat === 'shepherd') {
+            if (!isMemberAssignedToShepherd(m, currentUser) && (m.name || '').trim().toLowerCase() !== (currentUser?.name || '').trim().toLowerCase()) {
+                return false;
+            }
+        } else if (roleCat === 'member') {
+            if ((m.name || '').trim().toLowerCase() !== (currentUser?.name || '').trim().toLowerCase()) {
+                return false;
+            }
+        }
+
         const grp = getGroupById(m.groupId);
         const grpName = grp ? grp.name : (m.groupName || '');
         const shepName = grp ? grp.shepherdName : (m.shepherdName || '');
@@ -4754,8 +4873,13 @@ function renderMembers() {
         const matchDept = dept === 'all' || (m.department || 'Général') === dept;
 
         let matchGroup = true;
-        if (grpFilter === 'unassigned') matchGroup = !m.groupId;
-        else if (grpFilter === 'mine') {
+        if (roleCat === 'shepherd') {
+            if (grpFilter !== 'mine' && grpFilter !== 'all' && grpFilter !== 'unassigned') {
+                matchGroup = Number(m.groupId) === Number(grpFilter);
+            }
+        } else if (grpFilter === 'unassigned') {
+            matchGroup = !m.groupId;
+        } else if (grpFilter === 'mine') {
             matchGroup = isMemberAssignedToShepherd(m, currentUser);
         } else if (grpFilter !== 'all') {
             matchGroup = Number(m.groupId) === Number(grpFilter);
@@ -5628,6 +5752,10 @@ function renderDashboard() {
    ========================================================================== */
 function saveGeneralSettings(e) {
     e.preventDefault();
+    if (getUserRoleCategory(currentUser?.role) !== 'admin') {
+        showToast('error', 'Action réservée à l\'Administrateur.');
+        return;
+    }
     const orgName = document.getElementById('settOrgName').value.trim() || 'GestionPro';
     const currency = document.getElementById('settCurrency').value || 'FC';
 
@@ -5640,6 +5768,10 @@ function saveGeneralSettings(e) {
 }
 
 function exportAllDataJson() {
+    if (getUserRoleCategory(currentUser?.role) !== 'admin') {
+        showToast('error', 'Export global réservé à l\'Administrateur.');
+        return;
+    }
     const payload = {
         exportedAt: new Date().toISOString(),
         settings: AppState.settings,
@@ -5979,6 +6111,7 @@ function handleSendWhatsAppMessage(e) {
 function handleGlobalSearch(query) {
     if (!query || query.trim().length < 2) return;
     const q = query.toLowerCase();
+    const roleCat = getUserRoleCategory(currentUser?.role);
 
     if (AppState.projects.some(p => `${p.title} ${p.description} ${p.leadName}`.toLowerCase().includes(q))) {
         switchView('view-projects');
@@ -5987,11 +6120,14 @@ function handleGlobalSearch(query) {
         return;
     }
 
-    if (AppState.members.some(m => `${m.name} ${m.phone} ${m.role}`.toLowerCase().includes(q))) {
-        switchView('view-members');
-        const inp = document.getElementById('memberFilterSearch');
-        if (inp) { inp.value = query; renderMembers(); }
-        return;
+    if (roleCat === 'admin' || roleCat === 'shepherd') {
+        const pool = roleCat === 'shepherd' ? getAssignedMembersForShepherd(currentUser) : AppState.members;
+        if (pool.some(m => `${m.name} ${m.phone} ${m.role}`.toLowerCase().includes(q))) {
+            switchView('view-members');
+            const inp = document.getElementById('memberFilterSearch');
+            if (inp) { inp.value = query; renderMembers(); }
+            return;
+        }
     }
 }
 

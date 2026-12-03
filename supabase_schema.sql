@@ -4,9 +4,12 @@
 -- Copiez-collez ce script dans : Supabase > SQL Editor > Run
 -- =========================================================
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+
 -- 1. Table Utilisateurs / Accès & Rôles
 CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
+    auth_uid UUID UNIQUE,
     email TEXT UNIQUE NOT NULL,
     password TEXT NOT NULL,
     name TEXT NOT NULL,
@@ -14,6 +17,8 @@ CREATE TABLE IF NOT EXISTS users (
     avatar TEXT DEFAULT 'AD',
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_uid UUID UNIQUE;
 
 -- 2. Table Projets
 CREATE TABLE IF NOT EXISTS projects (
@@ -99,12 +104,197 @@ CREATE TABLE IF NOT EXISTS app_settings (
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Permissions d'accès API Supabase (rôles anon & authenticated)
+-- =========================================================
+-- NIVEAU 2 : SÉCURITÉ STRICTEMENT CLOISONNÉE (SUPABASE AUTH + RLS)
+-- =========================================================
+
+-- Révoquer tout accès direct anonyme aux tables
+REVOKE ALL ON TABLE
+    users, projects, member_groups, members, finances, app_settings
+    FROM anon;
+
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
     users, projects, member_groups, members, finances, app_settings
-    TO anon, authenticated;
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
+    TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- Fonctions utilitaires de session (lisent le profil lié à auth.uid())
+CREATE OR REPLACE FUNCTION public.current_app_user_id()
+RETURNS BIGINT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT id FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.current_app_name()
+RETURNS TEXT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT COALESCE(name, '') FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+$$;
+
+CREATE OR REPLACE FUNCTION public.current_app_role_cat()
+RETURNS TEXT
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_role TEXT;
+BEGIN
+    SELECT LOWER(COALESCE(role, '')) INTO v_role FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+    IF v_role IS NULL THEN RETURN 'none'; END IF;
+    IF v_role = '' OR v_role LIKE '%admin%' OR v_role LIKE '%gestionnaire%' OR v_role LIKE '%conducteur%' THEN
+        RETURN 'admin';
+    ELSIF v_role LIKE '%finance%' OR v_role LIKE '%trésorier%' OR v_role LIKE '%tresorier%' THEN
+        RETURN 'finance';
+    ELSIF v_role LIKE '%berger%' THEN
+        RETURN 'shepherd';
+    END IF;
+    RETURN 'member';
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION public.is_app_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT public.current_app_role_cat() = 'admin';
+$$;
+
+-- RPC de résolution d'email interne pour connexion par Nom + Mot de passe (sans exposer les mots de passe)
+CREATE OR REPLACE FUNCTION public.resolve_login_email(p_username TEXT)
+RETURNS TEXT
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_clean TEXT := LOWER(TRIM(COALESCE(p_username, '')));
+    v_email TEXT;
+BEGIN
+    IF v_clean = '' THEN RETURN NULL; END IF;
+    IF v_clean = 'admin' THEN
+        SELECT email INTO v_email FROM public.users
+        WHERE LOWER(name) IN ('administrateur principal', 'admin')
+           OR LOWER(email) = 'admin@gestionpro.org'
+        LIMIT 1;
+    ELSE
+        SELECT email INTO v_email FROM public.users
+        WHERE LOWER(name) = v_clean OR LOWER(email) = v_clean
+        LIMIT 1;
+    END IF;
+    RETURN v_email;
+END;
+$$;
+
+-- RPC de migration transparente des anciens utilisateurs vers Supabase Auth
+CREATE OR REPLACE FUNCTION public.verify_legacy_login(p_username TEXT, p_password TEXT)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, extensions
+AS $$
+DECLARE
+    v_clean TEXT := LOWER(TRIM(COALESCE(p_username, '')));
+    v_user RECORD;
+    v_ok BOOLEAN := FALSE;
+BEGIN
+    IF v_clean = '' OR COALESCE(p_password, '') = '' THEN RETURN NULL; END IF;
+
+    IF v_clean = 'admin' THEN
+        SELECT * INTO v_user FROM public.users
+        WHERE LOWER(name) IN ('administrateur principal', 'admin')
+           OR LOWER(email) = 'admin@gestionpro.org'
+        LIMIT 1;
+    ELSE
+        SELECT * INTO v_user FROM public.users
+        WHERE LOWER(name) = v_clean OR LOWER(email) = v_clean
+        LIMIT 1;
+    END IF;
+
+    IF v_user IS NULL THEN RETURN NULL; END IF;
+
+    IF v_user.password LIKE '$2%' THEN
+        v_ok := (extensions.crypt(p_password, v_user.password) = v_user.password);
+    ELSIF v_user.password LIKE 'plain:%' THEN
+        v_ok := (v_user.password = 'plain:' || p_password);
+    ELSE
+        v_ok := (v_user.password = p_password);
+    END IF;
+
+    IF NOT v_ok THEN RETURN NULL; END IF;
+
+    RETURN jsonb_build_object(
+        'id', v_user.id,
+        'email', v_user.email,
+        'name', v_user.name,
+        'role', v_user.role,
+        'avatar', v_user.avatar
+    );
+END;
+$$;
+
+-- Lier l'UID Supabase Auth au compte public.users lors de la première connexion Auth
+CREATE OR REPLACE FUNCTION public.link_user_auth_uid(p_user_id BIGINT)
+RETURNS BOOLEAN
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+    IF auth.uid() IS NULL THEN RETURN FALSE; END IF;
+    UPDATE public.users
+    SET auth_uid = auth.uid()
+    WHERE id = p_user_id AND (auth_uid IS NULL OR auth_uid = auth.uid());
+    RETURN FOUND;
+END;
+$$;
+
+-- RPC sécurisé pour ajouter une contribution à un projet sans donner UPDATE global sur projects
+CREATE OR REPLACE FUNCTION public.add_project_contribution(p_project_id BIGINT, p_contrib JSONB)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_updated JSONB;
+BEGIN
+    IF auth.uid() IS NULL THEN
+        RAISE EXCEPTION 'Authentification requise';
+    END IF;
+
+    UPDATE public.projects
+    SET contributions = jsonb_build_array(p_contrib) || COALESCE(contributions, '[]'::jsonb)
+    WHERE id = p_project_id
+    RETURNING contributions INTO v_updated;
+
+    RETURN COALESCE(v_updated, '[]'::jsonb);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.resolve_login_email(TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.verify_legacy_login(TEXT, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.link_user_auth_uid(BIGINT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.add_project_contribution(BIGINT, JSONB) FROM PUBLIC;
+
+GRANT EXECUTE ON FUNCTION public.resolve_login_email(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_legacy_login(TEXT, TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.link_user_auth_uid(BIGINT) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.add_project_contribution(BIGINT, JSONB) TO authenticated;
 
 -- Sécurité RLS (Row Level Security)
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
@@ -121,9 +311,127 @@ DROP POLICY IF EXISTS "Service Full Access Members" ON members;
 DROP POLICY IF EXISTS "Service Full Access Finances" ON finances;
 DROP POLICY IF EXISTS "Service Full Access Settings" ON app_settings;
 
-CREATE POLICY "Service Full Access Users" ON users FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Service Full Access Projects" ON projects FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Service Full Access Member Groups" ON member_groups FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Service Full Access Members" ON members FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Service Full Access Finances" ON finances FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
-CREATE POLICY "Service Full Access Settings" ON app_settings FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+-- USERS : Admin gère tout ; chaque utilisateur lit uniquement sa propre fiche
+CREATE POLICY "Users Select Scoped" ON users FOR SELECT TO authenticated
+    USING (public.is_app_admin() OR auth_uid = auth.uid());
+CREATE POLICY "Users Insert Admin" ON users FOR INSERT TO authenticated
+    WITH CHECK (public.is_app_admin());
+CREATE POLICY "Users Update Admin" ON users FOR UPDATE TO authenticated
+    USING (public.is_app_admin()) WITH CHECK (public.is_app_admin());
+CREATE POLICY "Users Delete Admin" ON users FOR DELETE TO authenticated
+    USING (public.is_app_admin());
+
+-- PROJECTS : Tous les utilisateurs connectés peuvent lire ; seul l'Admin crée/modifie/supprime
+CREATE POLICY "Projects Select Auth" ON projects FOR SELECT TO authenticated
+    USING (auth.uid() IS NOT NULL);
+CREATE POLICY "Projects Insert Admin" ON projects FOR INSERT TO authenticated
+    WITH CHECK (public.is_app_admin());
+CREATE POLICY "Projects Update Admin" ON projects FOR UPDATE TO authenticated
+    USING (public.is_app_admin()) WITH CHECK (public.is_app_admin());
+CREATE POLICY "Projects Delete Admin" ON projects FOR DELETE TO authenticated
+    USING (public.is_app_admin());
+
+-- MEMBER_GROUPS : Admin voit tout ; Berger gère ses groupes ; Membre lit son groupe
+CREATE POLICY "Groups Select Scoped" ON member_groups FOR SELECT TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (
+                shepherd_user_id = public.current_app_user_id()
+                OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+            )
+        )
+        OR (
+            public.current_app_role_cat() = 'member'
+            AND id IN (
+                SELECT group_id FROM public.members
+                WHERE group_id IS NOT NULL AND LOWER(name) = LOWER(public.current_app_name())
+            )
+        )
+    );
+CREATE POLICY "Groups Write Scoped" ON member_groups FOR INSERT TO authenticated
+    WITH CHECK (public.is_app_admin() OR public.current_app_role_cat() = 'shepherd');
+CREATE POLICY "Groups Update Scoped" ON member_groups FOR UPDATE TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (shepherd_user_id = public.current_app_user_id() OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name()))
+        )
+    )
+    WITH CHECK (public.is_app_admin() OR public.current_app_role_cat() = 'shepherd');
+CREATE POLICY "Groups Delete Scoped" ON member_groups FOR DELETE TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (shepherd_user_id = public.current_app_user_id() OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name()))
+        )
+    );
+
+-- MEMBERS : Admin voit tout ; Berger gère ses fidèles confiés ; Membre lit uniquement sa fiche
+CREATE POLICY "Members Select Scoped" ON members FOR SELECT TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (
+                LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                OR LOWER(name) = LOWER(public.current_app_name())
+                OR group_id IN (
+                    SELECT id FROM public.member_groups
+                    WHERE shepherd_user_id = public.current_app_user_id()
+                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                )
+            )
+        )
+        OR (
+            public.current_app_role_cat() = 'member'
+            AND LOWER(name) = LOWER(public.current_app_name())
+        )
+    );
+CREATE POLICY "Members Insert Scoped" ON members FOR INSERT TO authenticated
+    WITH CHECK (public.is_app_admin() OR public.current_app_role_cat() = 'shepherd');
+CREATE POLICY "Members Update Scoped" ON members FOR UPDATE TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (
+                LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                OR group_id IN (
+                    SELECT id FROM public.member_groups
+                    WHERE shepherd_user_id = public.current_app_user_id()
+                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                )
+            )
+        )
+    )
+    WITH CHECK (public.is_app_admin() OR public.current_app_role_cat() = 'shepherd');
+CREATE POLICY "Members Delete Scoped" ON members FOR DELETE TO authenticated
+    USING (
+        public.is_app_admin()
+        OR (
+            public.current_app_role_cat() = 'shepherd'
+            AND (
+                LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                OR group_id IN (
+                    SELECT id FROM public.member_groups
+                    WHERE shepherd_user_id = public.current_app_user_id()
+                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
+                )
+            )
+        )
+    );
+
+-- FINANCES : Strictement réservé à l'Administrateur et au Chargé des Finances
+CREATE POLICY "Finances Admin Finance Only" ON finances FOR ALL TO authenticated
+    USING (public.current_app_role_cat() IN ('admin', 'finance'))
+    WITH CHECK (public.current_app_role_cat() IN ('admin', 'finance'));
+
+-- APP_SETTINGS : Lecture pour tous les connectés, écriture Admin uniquement
+CREATE POLICY "Settings Select Auth" ON app_settings FOR SELECT TO authenticated
+    USING (auth.uid() IS NOT NULL);
+CREATE POLICY "Settings Write Admin" ON app_settings FOR ALL TO authenticated
+    USING (public.is_app_admin()) WITH CHECK (public.is_app_admin());
