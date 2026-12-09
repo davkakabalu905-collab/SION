@@ -314,11 +314,35 @@ ALTER TABLE finances ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Service Full Access Users" ON users;
+DROP POLICY IF EXISTS "Users Select Scoped" ON users;
+DROP POLICY IF EXISTS "Users Insert Admin" ON users;
+DROP POLICY IF EXISTS "Users Update Admin" ON users;
+DROP POLICY IF EXISTS "Users Delete Admin" ON users;
+
 DROP POLICY IF EXISTS "Service Full Access Projects" ON projects;
+DROP POLICY IF EXISTS "Projects Select Auth" ON projects;
+DROP POLICY IF EXISTS "Projects Insert Admin" ON projects;
+DROP POLICY IF EXISTS "Projects Update Admin" ON projects;
+DROP POLICY IF EXISTS "Projects Delete Admin" ON projects;
+
 DROP POLICY IF EXISTS "Service Full Access Member Groups" ON member_groups;
+DROP POLICY IF EXISTS "Groups Select Scoped" ON member_groups;
+DROP POLICY IF EXISTS "Groups Write Scoped" ON member_groups;
+DROP POLICY IF EXISTS "Groups Update Scoped" ON member_groups;
+DROP POLICY IF EXISTS "Groups Delete Scoped" ON member_groups;
+
 DROP POLICY IF EXISTS "Service Full Access Members" ON members;
+DROP POLICY IF EXISTS "Members Select Scoped" ON members;
+DROP POLICY IF EXISTS "Members Insert Scoped" ON members;
+DROP POLICY IF EXISTS "Members Update Scoped" ON members;
+DROP POLICY IF EXISTS "Members Delete Scoped" ON members;
+
 DROP POLICY IF EXISTS "Service Full Access Finances" ON finances;
+DROP POLICY IF EXISTS "Finances Admin Finance Only" ON finances;
+
 DROP POLICY IF EXISTS "Service Full Access Settings" ON app_settings;
+DROP POLICY IF EXISTS "Settings Select Auth" ON app_settings;
+DROP POLICY IF EXISTS "Settings Write Admin" ON app_settings;
 
 -- USERS : Admin gère tout ; chaque utilisateur lit uniquement sa propre fiche
 CREATE POLICY "Users Select Scoped" ON users FOR SELECT TO authenticated
