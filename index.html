@@ -3279,7 +3279,13 @@ async function apiFetch(endpoint, method = 'GET', data = null) {
 
     if (supabaseClient) {
         try {
-            return await supabaseApiBridge(endpoint, method, data);
+            const res = await supabaseApiBridge(endpoint, method, data);
+            if (res && res.__authExpired) {
+                handleLogout(false);
+                showToast('info', res.__apiError || 'Session expirée : veuillez vous reconnecter.');
+                return null;
+            }
+            return res;
         } catch (err) {
             console.warn('[Supabase Direct]', endpoint, err?.message || err);
             return null;
@@ -3383,6 +3389,12 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
         } catch (e) {}
 
         return { error: 'Nom ou mot de passe incorrect.' };
+    }
+
+    // Vérifier la session Supabase Auth active avant toute requête protégée
+    const { data: sessData } = await sb.auth.getSession();
+    if (!sessData || !sessData.session) {
+        return { __apiError: 'Session expirée : veuillez vous reconnecter.', __authExpired: true };
     }
 
     // 2. SHEPHERDS LIST
@@ -3502,7 +3514,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const fullPayload = { ...basePayload, contributions: Array.isArray(body.contributions) ? body.contributions : [] };
             let { data, error } = await sb.from('projects').insert([fullPayload]).select();
             if (error && isSbMissingColumn(error)) ({ data, error } = await sb.from('projects').insert([basePayload]).select());
-            if (error) return isSbMissingTable(error) ? { localOnly: true, id: Date.now(), ...mapProj(fullPayload) } : null;
+            if (error) return { __apiError: formatSupabaseError(error, 'projects') };
             return mapProj((data && data[0]) || fullPayload);
         }
         if (method === 'PUT' && idParam) {
@@ -3523,7 +3535,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const fullPayload = { ...basePayload, contributions: Array.isArray(body.contributions) ? body.contributions : [] };
             let { error } = await sb.from('projects').update(fullPayload).eq('id', idParam);
             if (error && isSbMissingColumn(error)) ({ error } = await sb.from('projects').update(basePayload).eq('id', idParam));
-            return (!error || isSbMissingTable(error)) ? { success: true } : null;
+            return error ? { __apiError: formatSupabaseError(error, 'projects') } : { success: true };
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('projects').delete().eq('id', idParam);
@@ -3555,7 +3567,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                 category: body.category || 'Cellule / Église'
             };
             const { data, error } = await sb.from('member_groups').insert([payload]).select();
-            if (error) return isSbMissingTable(error) ? { localOnly: true, id: Date.now(), ...mapGrp(payload) } : null;
+            if (error) return { __apiError: formatSupabaseError(error, 'member_groups') };
             return mapGrp((data && data[0]) || payload);
         }
         if (method === 'PUT' && idParam) {
@@ -3572,7 +3584,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                     await sb.from('members').update({ group_name: payload.name, shepherd_name: payload.shepherd_name }).eq('group_id', idParam);
                 } catch (e) {}
             }
-            return (!error || isSbMissingTable(error)) ? { success: true } : null;
+            return error ? { __apiError: formatSupabaseError(error, 'member_groups') } : { success: true };
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('member_groups').delete().eq('id', idParam);
@@ -3618,7 +3630,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const base = { name: full.name, contact: full.contact, status: full.status, role: full.role, joined: full.joined };
             let { data, error } = await sb.from('members').insert([full]).select();
             if (error && isSbMissingColumn(error)) ({ data, error } = await sb.from('members').insert([base]).select());
-            if (error) return null;
+            if (error) return { __apiError: formatSupabaseError(error, 'members') };
             return { ...mapMem((data && data[0]) || full), groupId: full.group_id, groupName: full.group_name, shepherdName: full.shepherd_name, department: full.department, email: full.email };
         }
         if (method === 'PUT' && idParam) {
@@ -3637,7 +3649,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const base = { name: full.name, contact: full.contact, status: full.status, role: full.role, joined: full.joined };
             let { error } = await sb.from('members').update(full).eq('id', idParam);
             if (error && isSbMissingColumn(error)) ({ error } = await sb.from('members').update(base).eq('id', idParam));
-            return error ? null : { success: true };
+            return error ? { __apiError: formatSupabaseError(error, 'members') } : { success: true };
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('members').delete().eq('id', idParam);
@@ -3934,8 +3946,19 @@ function updateUserDisplay() {
     applyRolePermissions();
 }
 
-function checkAuthSession() {
+async function checkAuthSession() {
     if (authToken) {
+        if (supabaseClient && navigator.onLine) {
+            try {
+                const { data } = await supabaseClient.auth.getSession();
+                if (!data || !data.session) {
+                    handleLogout(false);
+                    return;
+                }
+                authToken = data.session.access_token;
+                localStorage.setItem(STORAGE_KEYS.token, authToken);
+            } catch (e) {}
+        }
         updateUserDisplay();
         document.getElementById('loginPortalOverlay')?.classList.add('hidden');
         syncAllDataFromBackend();
@@ -4325,25 +4348,24 @@ async function handleSaveProject(e) {
     };
 
     if (id) {
+        const res = await apiFetch(`/api/projects/${id}`, 'PUT', fullPayload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
         const p = AppState.projects.find(x => Number(x.id) === Number(id));
-        const existingContribs = (p && Array.isArray(p.contributions)) ? p.contributions : [];
-        const fullPayload = { ...payload, contributions: existingContribs };
         if (p) Object.assign(p, fullPayload);
         saveLocalCache();
-        apiFetch(`/api/projects/${id}`, 'PUT', fullPayload);
         showToast('success', 'Projet mis à jour.');
     } else {
-        const tempId = Date.now();
-        const newP = { id: tempId, ...payload, contributions: [] };
+        const res = await apiFetch('/api/projects', 'POST', { ...payload, contributions: [] });
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
+        const newP = (res && res.id) ? res : { id: Date.now(), ...payload, contributions: [] };
         AppState.projects.unshift(newP);
         saveLocalCache();
-        apiFetch('/api/projects', 'POST', { ...payload, contributions: [] }).then(res => {
-            if (res && res.id && !res.localOnly) {
-                newP.id = res.id;
-                saveLocalCache();
-                renderAll();
-            }
-        });
         showToast('success', `Projet « ${payload.title} » créé.`);
     }
 
@@ -4751,18 +4773,23 @@ async function handleSaveGroup(e) {
     let targetGroupId = id ? Number(id) : Date.now();
 
     if (id) {
+        const res = await apiFetch(`/api/groups/${id}`, 'PUT', payload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
         const g = getGroupById(id);
         if (g) Object.assign(g, payload);
-        apiFetch(`/api/groups/${id}`, 'PUT', payload);
         showToast('success', 'Groupe et berger mis à jour.');
     } else {
-        const newG = { id: targetGroupId, ...payload };
-        AppState.groups.unshift(newG);
         const res = await apiFetch('/api/groups', 'POST', payload);
-        if (res && res.id && !res.localOnly) {
-            newG.id = res.id;
-            targetGroupId = res.id;
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
         }
+        const newG = (res && res.id) ? res : { id: targetGroupId, ...payload };
+        targetGroupId = newG.id;
+        AppState.groups.unshift(newG);
         showToast('success', `Groupe « ${payload.name} » créé avec Berger ${payload.shepherdName}.`);
     }
 
@@ -5010,23 +5037,24 @@ async function handleSaveMember(e) {
     };
 
     if (id) {
+        const res = await apiFetch(`/api/members/${id}`, 'PUT', payload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
         const m = AppState.members.find(x => Number(x.id) === Number(id));
         if (m) Object.assign(m, payload);
         saveLocalCache();
-        apiFetch(`/api/members/${id}`, 'PUT', payload);
         showToast('success', 'Fiche membre mise à jour.');
     } else {
-        const tempId = Date.now();
-        const newM = { id: tempId, ...payload };
+        const res = await apiFetch('/api/members', 'POST', payload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
+        const newM = (res && res.id) ? res : { id: Date.now(), ...payload };
         AppState.members.unshift(newM);
         saveLocalCache();
-        apiFetch('/api/members', 'POST', payload).then(res => {
-            if (res && res.id) {
-                newM.id = res.id;
-                saveLocalCache();
-                renderAll();
-            }
-        });
         showToast('success', `${payload.name} ajouté(e).`);
     }
 
@@ -5549,23 +5577,24 @@ async function handleSaveFinance(e) {
     const payload = { date, desc, cat, type, amount, projectId, projectName };
 
     if (id) {
+        const res = await apiFetch(`/api/finances/${id}`, 'PUT', payload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
         const f = AppState.finances.find(x => Number(x.id) === Number(id));
         if (f) Object.assign(f, payload);
         saveLocalCache();
-        apiFetch(`/api/finances/${id}`, 'PUT', payload);
         showToast('success', 'Opération financière mise à jour.');
     } else {
-        const tempId = Date.now();
-        const newF = { id: tempId, ...payload };
+        const res = await apiFetch('/api/finances', 'POST', payload);
+        if (res && res.__apiError) {
+            showToast('error', res.__apiError);
+            return;
+        }
+        const newF = (res && res.id) ? res : { id: Date.now(), ...payload };
         AppState.finances.unshift(newF);
         saveLocalCache();
-        apiFetch('/api/finances', 'POST', payload).then(res => {
-            if (res && res.id) {
-                newF.id = res.id;
-                saveLocalCache();
-                renderAll();
-            }
-        });
         showToast('success', `Opération enregistrée : ${formatMoney(amount)}`);
     }
 

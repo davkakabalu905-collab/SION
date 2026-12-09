@@ -119,7 +119,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
     TO authenticated;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 
--- Fonctions utilitaires de session (lisent le profil lié à auth.uid())
+-- Fonctions utilitaires de session (lisent le profil lié à auth.uid() ou email JWT vérifié)
 CREATE OR REPLACE FUNCTION public.current_app_user_id()
 RETURNS BIGINT
 LANGUAGE sql
@@ -127,7 +127,10 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-    SELECT id FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+    SELECT id FROM public.users
+    WHERE auth_uid = auth.uid()
+       OR (auth_uid IS NULL AND LOWER(email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')))
+    LIMIT 1;
 $$;
 
 CREATE OR REPLACE FUNCTION public.current_app_name()
@@ -137,7 +140,10 @@ STABLE
 SECURITY DEFINER
 SET search_path = public
 AS $$
-    SELECT COALESCE(name, '') FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+    SELECT COALESCE(name, '') FROM public.users
+    WHERE auth_uid = auth.uid()
+       OR (auth_uid IS NULL AND LOWER(email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')))
+    LIMIT 1;
 $$;
 
 CREATE OR REPLACE FUNCTION public.current_app_role_cat()
@@ -150,7 +156,10 @@ AS $$
 DECLARE
     v_role TEXT;
 BEGIN
-    SELECT LOWER(COALESCE(role, '')) INTO v_role FROM public.users WHERE auth_uid = auth.uid() LIMIT 1;
+    SELECT LOWER(COALESCE(role, '')) INTO v_role FROM public.users
+    WHERE auth_uid = auth.uid()
+       OR (auth_uid IS NULL AND LOWER(email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')))
+    LIMIT 1;
     IF v_role IS NULL THEN RETURN 'none'; END IF;
     IF v_role = '' OR v_role LIKE '%admin%' OR v_role LIKE '%gestionnaire%' OR v_role LIKE '%conducteur%' THEN
         RETURN 'admin';
@@ -313,7 +322,11 @@ DROP POLICY IF EXISTS "Service Full Access Settings" ON app_settings;
 
 -- USERS : Admin gère tout ; chaque utilisateur lit uniquement sa propre fiche
 CREATE POLICY "Users Select Scoped" ON users FOR SELECT TO authenticated
-    USING (public.is_app_admin() OR auth_uid = auth.uid());
+    USING (
+        public.is_app_admin()
+        OR auth_uid = auth.uid()
+        OR (auth_uid IS NULL AND LOWER(email) = LOWER(COALESCE(auth.jwt() ->> 'email', '')))
+    );
 CREATE POLICY "Users Insert Admin" ON users FOR INSERT TO authenticated
     WITH CHECK (public.is_app_admin());
 CREATE POLICY "Users Update Admin" ON users FOR UPDATE TO authenticated
