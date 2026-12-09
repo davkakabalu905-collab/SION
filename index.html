@@ -3599,7 +3599,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('projects').delete().eq('id', idParam);
-            return (!error || isSbMissingTable(error)) ? { success: true } : null;
+            return error ? { __apiError: formatSupabaseError(error, 'projects') } : { success: true };
         }
     }
 
@@ -3648,10 +3648,12 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('member_groups').delete().eq('id', idParam);
-            try {
-                await sb.from('members').update({ group_id: null, group_name: '', shepherd_name: '' }).eq('group_id', idParam);
-            } catch (e) {}
-            return (!error || isSbMissingTable(error)) ? { success: true } : null;
+            if (!error) {
+                try {
+                    await sb.from('members').update({ group_id: null, group_name: '', shepherd_name: '' }).eq('group_id', idParam);
+                } catch (e) {}
+            }
+            return error ? { __apiError: formatSupabaseError(error, 'member_groups') } : { success: true };
         }
     }
 
@@ -3713,7 +3715,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('members').delete().eq('id', idParam);
-            return error ? null : { success: true };
+            return error ? { __apiError: formatSupabaseError(error, 'members') } : { success: true };
         }
     }
 
@@ -3765,11 +3767,11 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             const base = { date: full.date, label: full.label, type: full.type, amount: full.amount };
             let { error } = await sb.from('finances').update(full).eq('id', idParam);
             if (error && isSbMissingColumn(error)) ({ error } = await sb.from('finances').update(base).eq('id', idParam));
-            return error ? null : { success: true };
+            return error ? { __apiError: formatSupabaseError(error, 'finances') } : { success: true };
         }
         if (method === 'DELETE' && idParam) {
             const { error } = await sb.from('finances').delete().eq('id', idParam);
-            return error ? null : { success: true };
+            return error ? { __apiError: formatSupabaseError(error, 'finances') } : { success: true };
         }
     }
 
@@ -3782,7 +3784,7 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
         }
         if (method === 'PUT') {
             const { error } = await sb.from('app_settings').upsert({ key: 'general', value: body || {}, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-            return (!error || isSbMissingTable(error)) ? { success: true } : null;
+            return error ? { __apiError: formatSupabaseError(error, 'app_settings') } : { success: true };
         }
     }
 
@@ -4589,9 +4591,14 @@ async function deleteProjectContribution(projectId, contribId) {
     });
     if (!ok) return;
 
-    p.contributions = p.contributions.filter(x => Number(x.id) !== Number(contribId));
+    const updatedContribs = p.contributions.filter(x => Number(x.id) !== Number(contribId));
+    const res = await apiFetch(`/api/projects/${p.id}`, 'PUT', { ...p, contributions: updatedContribs });
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
+    p.contributions = updatedContribs;
     saveLocalCache();
-    apiFetch(`/api/projects/${p.id}`, 'PUT', p);
     renderProjectContributionsList(p);
     renderAll();
     showToast('info', 'Contribution supprimée.');
@@ -4605,10 +4612,14 @@ async function deleteProject(id) {
         sub: 'Toutes ses tâches et contributions associées seront retirées de ce projet.'
     });
     if (!ok) return;
+    const res = await apiFetch(`/api/projects/${id}`, 'DELETE');
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
     AppState.projects = AppState.projects.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
-    apiFetch(`/api/projects/${id}`, 'DELETE');
     showToast('info', 'Projet supprimé.');
 }
 
@@ -4883,6 +4894,11 @@ async function deleteGroup(id) {
         sub: 'Les membres de ce groupe seront détachés du groupe sans être supprimés.'
     });
     if (!ok) return;
+    const res = await apiFetch(`/api/groups/${id}`, 'DELETE');
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
     AppState.groups = AppState.groups.filter(x => Number(x.id) !== Number(id));
     AppState.members.forEach(m => {
         if (Number(m.groupId) === Number(id)) {
@@ -4893,7 +4909,6 @@ async function deleteGroup(id) {
     });
     saveLocalCache();
     renderAll();
-    apiFetch(`/api/groups/${id}`, 'DELETE');
     showToast('info', 'Groupe supprimé.');
 }
 
@@ -5045,6 +5060,11 @@ function openMemberModal() {
     document.getElementById('memberEditId').value = '';
     document.getElementById('mMemSince').value = new Date().getFullYear();
     populateGroupDropdowns();
+    if (getUserRoleCategory(currentUser?.role) === 'shepherd') {
+        const firstGrp = getShepherdLedGroups(currentUser)[0];
+        const sel = document.getElementById('mMemGroupId');
+        if (sel && firstGrp) sel.value = String(firstGrp.id);
+    }
     updateMemberGroupShepherdHint();
     document.getElementById('memberModalTitle').innerHTML = '<i class="fa-solid fa-user-plus" style="color:var(--sky-primary);"></i> Ajouter un Membre';
     openModal('memberModalBackdrop');
@@ -5083,6 +5103,7 @@ async function handleSaveMember(e) {
     const grpVal = document.getElementById('mMemGroupId')?.value || '';
     const grpObj = grpVal ? getGroupById(grpVal) : null;
 
+    const isBergerUser = getUserRoleCategory(currentUser?.role) === 'shepherd';
     const payload = {
         name: document.getElementById('mMemName').value.trim(),
         phone: document.getElementById('mMemPhone').value.trim(),
@@ -5091,7 +5112,7 @@ async function handleSaveMember(e) {
         department: document.getElementById('mMemDepartment').value,
         groupId: grpObj ? Number(grpObj.id) : null,
         groupName: grpObj ? grpObj.name : '',
-        shepherdName: grpObj ? (grpObj.shepherdName || '') : '',
+        shepherdName: grpObj ? (grpObj.shepherdName || (isBergerUser ? currentUser.name : '')) : (isBergerUser ? currentUser.name : ''),
         status: document.getElementById('mMemStatus').value,
         since: parseInt(document.getElementById('mMemSince').value, 10) || new Date().getFullYear()
     };
@@ -5129,10 +5150,14 @@ async function deleteMember(id) {
         message: `Voulez-vous vraiment retirer « ${m?.name || 'ce membre'} » du répertoire ?`
     });
     if (!ok) return;
+    const res = await apiFetch(`/api/members/${id}`, 'DELETE');
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
     AppState.members = AppState.members.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
-    apiFetch(`/api/members/${id}`, 'DELETE');
     showToast('info', 'Membre retiré.');
 }
 
@@ -5254,7 +5279,12 @@ function updateUserRoleOptionsUI() {
 function openUserModal() {
     document.getElementById('userModalForm')?.reset();
     document.getElementById('userEditId').value = '';
-    document.getElementById('mUsrPassword').required = true;
+    const passInp = document.getElementById('mUsrPassword');
+    if (passInp) {
+        passInp.disabled = false;
+        passInp.required = true;
+        passInp.placeholder = 'Minimum 6 caractères';
+    }
     document.getElementById('mUsrPassHint').textContent = '(requis)';
     document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-plus" style="color:var(--sky-primary);"></i> Créer un Utilisateur';
     populateGroupDropdowns();
@@ -5269,9 +5299,14 @@ function openEditUserModal(id) {
     populateGroupDropdowns();
     document.getElementById('userEditId').value = u.id;
     document.getElementById('mUsrName').value = u.name || '';
-    document.getElementById('mUsrPassword').value = '';
-    document.getElementById('mUsrPassword').required = false;
-    document.getElementById('mUsrPassHint').textContent = '(laisser vide pour conserver)';
+    const passInp = document.getElementById('mUsrPassword');
+    if (passInp) {
+        passInp.value = '';
+        passInp.required = false;
+        passInp.disabled = true;
+        passInp.placeholder = 'Non modifiable ici (sécurité Supabase Auth)';
+    }
+    document.getElementById('mUsrPassHint').textContent = '(non modifiable ici — recréer le compte si oublié)';
     document.getElementById('mUsrRole').value = u.role || "Membre d'église";
     const ledGrps = getShepherdLedGroups(u);
     const grpSel = document.getElementById('mUsrGroupId');
@@ -5669,10 +5704,14 @@ async function deleteFinance(id) {
         message: `Voulez-vous vraiment supprimer l'opération « ${f?.desc || f?.label || 'sélectionnée'} » (${formatMoney(f?.amount || 0)}) ?`
     });
     if (!ok) return;
+    const res = await apiFetch(`/api/finances/${id}`, 'DELETE');
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
     AppState.finances = AppState.finances.filter(x => Number(x.id) !== Number(id));
     saveLocalCache();
     renderAll();
-    apiFetch(`/api/finances/${id}`, 'DELETE');
     showToast('info', 'Écriture supprimée.');
 }
 
@@ -5839,7 +5878,7 @@ function renderDashboard() {
 /* ==========================================================================
    PARAMÈTRES & EXPORT
    ========================================================================== */
-function saveGeneralSettings(e) {
+async function saveGeneralSettings(e) {
     e.preventDefault();
     if (getUserRoleCategory(currentUser?.role) !== 'admin') {
         showToast('error', 'Action réservée à l\'Administrateur.');
@@ -5848,11 +5887,16 @@ function saveGeneralSettings(e) {
     const orgName = document.getElementById('settOrgName').value.trim() || 'GestionPro';
     const currency = document.getElementById('settCurrency').value || 'FC';
 
-    AppState.settings = { orgName, currency };
+    const nextSettings = { orgName, currency };
+    const res = await apiFetch('/api/settings', 'PUT', nextSettings);
+    if (res && res.__apiError) {
+        showToast('error', res.__apiError);
+        return;
+    }
+    AppState.settings = nextSettings;
     saveLocalCache();
     applySettingsToUI();
     renderAll();
-    apiFetch('/api/settings', 'PUT', AppState.settings);
     showToast('success', `Paramètres enregistrés (Devise : ${currency}).`);
 }
 

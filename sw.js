@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestionpro-pwa-v14';
+const CACHE_NAME = 'gestionpro-pwa-v15';
 const APP_SHELL_URLS = [
     './',
     './index.html',
