@@ -3350,6 +3350,10 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
             if (rpcEmail) resolvedEmail = rpcEmail;
         } catch (e) {}
 
+        if (!resolvedEmail) {
+            return { error: 'Aucun compte trouvé avec ce nom d\'utilisateur.' };
+        }
+
         // B. Connexion officielle Supabase Auth (délivre un vrai JWT signé pour RLS)
         if (resolvedEmail) {
             const { data: authData, error: authErr } = await sb.auth.signInWithPassword({
@@ -3485,7 +3489,17 @@ async function supabaseApiBridge(endpoint, method = 'GET', body = null) {
                 updates.avatar = updates.name.split(/\s+/).map(w => w[0]).join('').substring(0, 2).toUpperCase() || 'UT';
             }
             if (body?.role) updates.role = body.role.trim();
-            if (body?.password && body.password.trim()) updates.password = hashPasswordClient(body.password.trim());
+            if (body?.password && body.password.trim()) {
+                const newPass = body.password.trim();
+                if (newPass.length < 6) {
+                    return { __apiError: 'Le mot de passe doit contenir au moins 6 caractères.' };
+                }
+                if (currentUser && Number(currentUser.id) === Number(idParam)) {
+                    const { error: authUpdErr } = await sb.auth.updateUser({ password: newPass });
+                    if (authUpdErr) return { __apiError: authUpdErr.message || 'Erreur lors de la mise à jour du mot de passe.' };
+                }
+                updates.password = hashPasswordClient(newPass);
+            }
 
             const { data, error } = await sb.from('users').update(updates).eq('id', idParam).select('id, email, name, role, avatar, created_at');
             if (error) return { __apiError: formatSupabaseError(error, 'users') };
@@ -5314,14 +5328,18 @@ function openEditUserModal(id) {
     populateGroupDropdowns();
     document.getElementById('userEditId').value = u.id;
     document.getElementById('mUsrName').value = u.name || '';
+    const isSelf = currentUser && Number(currentUser.id) === Number(u.id);
     const passGrp = document.getElementById('mUsrPasswordGroup');
-    if (passGrp) passGrp.style.display = 'none';
+    if (passGrp) passGrp.style.display = isSelf ? 'block' : 'none';
     const passInp = document.getElementById('mUsrPassword');
     if (passInp) {
         passInp.value = '';
         passInp.required = false;
-        passInp.disabled = true;
+        passInp.disabled = !isSelf;
+        passInp.placeholder = 'Laisser vide pour conserver';
     }
+    const passHint = document.getElementById('mUsrPassHint');
+    if (passHint) passHint.textContent = isSelf ? '(laisser vide pour conserver)' : '';
     document.getElementById('mUsrRole').value = u.role || "Membre d'église";
     const ledGrps = getShepherdLedGroups(u);
     const grpSel = document.getElementById('mUsrGroupId');
