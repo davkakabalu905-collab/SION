@@ -182,6 +182,30 @@ AS $$
     SELECT public.current_app_role_cat() = 'admin';
 $$;
 
+CREATE OR REPLACE FUNCTION public.current_shepherd_group_ids()
+RETURNS SETOF BIGINT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT id FROM public.member_groups
+    WHERE shepherd_user_id = public.current_app_user_id()
+       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name());
+$$;
+
+CREATE OR REPLACE FUNCTION public.current_member_group_ids()
+RETURNS SETOF BIGINT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+    SELECT group_id FROM public.members
+    WHERE group_id IS NOT NULL
+      AND LOWER(name) = LOWER(public.current_app_name());
+$$;
+
 -- RPC de résolution d'email interne pour connexion par Nom + Mot de passe (sans exposer les mots de passe)
 CREATE OR REPLACE FUNCTION public.resolve_login_email(p_username TEXT)
 RETURNS TEXT
@@ -381,10 +405,7 @@ CREATE POLICY "Groups Select Scoped" ON member_groups FOR SELECT TO authenticate
         )
         OR (
             public.current_app_role_cat() = 'member'
-            AND id IN (
-                SELECT group_id FROM public.members
-                WHERE group_id IS NOT NULL AND LOWER(name) = LOWER(public.current_app_name())
-            )
+            AND id IN (SELECT public.current_member_group_ids())
         )
     );
 CREATE POLICY "Groups Write Scoped" ON member_groups FOR INSERT TO authenticated
@@ -416,11 +437,7 @@ CREATE POLICY "Members Select Scoped" ON members FOR SELECT TO authenticated
             AND (
                 LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
                 OR LOWER(name) = LOWER(public.current_app_name())
-                OR group_id IN (
-                    SELECT id FROM public.member_groups
-                    WHERE shepherd_user_id = public.current_app_user_id()
-                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
-                )
+                OR group_id IN (SELECT public.current_shepherd_group_ids())
             )
         )
         OR (
@@ -437,11 +454,7 @@ CREATE POLICY "Members Update Scoped" ON members FOR UPDATE TO authenticated
             public.current_app_role_cat() = 'shepherd'
             AND (
                 LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
-                OR group_id IN (
-                    SELECT id FROM public.member_groups
-                    WHERE shepherd_user_id = public.current_app_user_id()
-                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
-                )
+                OR group_id IN (SELECT public.current_shepherd_group_ids())
             )
         )
     )
@@ -453,11 +466,7 @@ CREATE POLICY "Members Delete Scoped" ON members FOR DELETE TO authenticated
             public.current_app_role_cat() = 'shepherd'
             AND (
                 LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
-                OR group_id IN (
-                    SELECT id FROM public.member_groups
-                    WHERE shepherd_user_id = public.current_app_user_id()
-                       OR LOWER(COALESCE(shepherd_name, '')) = LOWER(public.current_app_name())
-                )
+                OR group_id IN (SELECT public.current_shepherd_group_ids())
             )
         )
     );
