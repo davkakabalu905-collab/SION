@@ -2016,6 +2016,7 @@
                                 <p id="dashBergerSubtitle" style="margin:2px 0 0 0; font-size:0.8rem; color:var(--text-muted);">Gérez les fidèles qui vous sont confiés et écrivez-leur directement sur WhatsApp.</p>
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline-sky btn-sm" onclick="enableAndTestBergerAlarm()" title="Activer les notifications, sonnerie et vibration (Lun/Jeu/Sam : 8h, 13h, 15h, 18h, 21h)"><i class="fa-solid fa-bell"></i> Activer / Tester Alarme</button>
                                 <button type="button" class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal()"><i class="fa-brands fa-whatsapp"></i> Message WhatsApp</button>
                                 <button type="button" class="btn btn-outline btn-sm" onclick="switchView('view-members')">Voir tout mon groupe</button>
                             </div>
@@ -3011,6 +3012,30 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn btn-primary btn-sm" onclick="closeModal('helpGuideModalBackdrop')"><i class="fa-solid fa-check"></i> Compris</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ALARME RAPPEL CULTE (BERGER) -->
+<div class="modal-backdrop" id="bergerAlarmModalBackdrop" style="z-index:1350;">
+    <div class="modal-panel" style="max-width:440px;">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-bell fa-shake" style="color:#d97706;"></i> Rappel Culte — Berger</h3>
+            <button type="button" class="modal-close-btn" onclick="stopBergerAlarm()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" style="text-align:center; padding:24px 20px;">
+            <div style="width:62px; height:62px; border-radius:50%; background:rgba(217,119,6,0.14); color:#d97706; display:inline-flex; align-items:center; justify-content:center; font-size:1.6rem; margin-bottom:12px;">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <h4 id="bergerAlarmTitle" style="font-size:1.08rem; color:var(--text-black); margin-bottom:6px;">Il est l'heure d'écrire à vos fidèles !</h4>
+            <p id="bergerAlarmMessage" style="font-size:0.86rem; color:var(--text-dark); line-height:1.5; margin-bottom:8px;">
+                Rappel programmé (Lundi, Jeudi, Samedi) pour inviter et encourager vos fidèles pour le culte.
+            </p>
+            <small style="color:var(--text-muted); font-size:0.75rem;">Horaires : 08h00 · 13h00 · 15h00 · 18h00 · 21h00</small>
+        </div>
+        <div class="modal-footer" style="justify-content:center;">
+            <button type="button" class="btn btn-outline" onclick="stopBergerAlarm()">Arrêter la sonnerie</button>
+            <button type="button" class="btn btn-whatsapp" onclick="stopBergerAlarm(); openWhatsAppModal();"><i class="fa-brands fa-whatsapp"></i> Écrire aux fidèles</button>
         </div>
     </div>
 </div>
@@ -6468,12 +6493,144 @@ function formatDateFR(isoDate) {
     return isNaN(d.getTime()) ? isoDate : d.toLocaleDateString('fr-FR');
 }
 
+/* ==========================================================================
+   ALARMES & RAPPELS CULTE POUR BERGER (LUNDI, JEUDI, SAMEDI)
+   Heures : 08:00, 13:00, 15:00, 18:00, 21:00
+   ========================================================================== */
+const BERGER_ALARM_DAYS = [1, 4, 6]; // 1 = Lundi, 4 = Jeudi, 6 = Samedi
+const BERGER_ALARM_HOURS = [8, 13, 15, 18, 21];
+let bergerAlarmAudioCtx = null;
+let bergerAlarmSoundTimer = null;
+let bergerAlarmVibrateTimer = null;
+let bergerAlarmSchedulerTimer = null;
+
+function playBergerAlarmSound() {
+    stopBergerAlarmSound();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+        bergerAlarmAudioCtx = new AudioCtx();
+        const beepCycle = () => {
+            if (!bergerAlarmAudioCtx) return;
+            const now = bergerAlarmAudioCtx.currentTime;
+            [0, 0.22, 0.44].forEach((offset, i) => {
+                const osc = bergerAlarmAudioCtx.createOscillator();
+                const gain = bergerAlarmAudioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(i === 2 ? 987.77 : 783.99, now + offset);
+                gain.gain.setValueAtTime(0.001, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.28, now + offset + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+                osc.connect(gain);
+                gain.connect(bergerAlarmAudioCtx.destination);
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.19);
+            });
+        };
+        beepCycle();
+        bergerAlarmSoundTimer = setInterval(beepCycle, 1400);
+    } catch (e) {}
+}
+
+function stopBergerAlarmSound() {
+    if (bergerAlarmSoundTimer) {
+        clearInterval(bergerAlarmSoundTimer);
+        bergerAlarmSoundTimer = null;
+    }
+    if (bergerAlarmVibrateTimer) {
+        clearInterval(bergerAlarmVibrateTimer);
+        bergerAlarmVibrateTimer = null;
+    }
+    if (navigator.vibrate) {
+        try { navigator.vibrate(0); } catch (e) {}
+    }
+    if (bergerAlarmAudioCtx) {
+        try { bergerAlarmAudioCtx.close(); } catch (e) {}
+        bergerAlarmAudioCtx = null;
+    }
+}
+
+function stopBergerAlarm() {
+    stopBergerAlarmSound();
+    closeModal('bergerAlarmModalBackdrop');
+}
+
+async function triggerBergerCulteAlarm(hourLabel = '') {
+    playBergerAlarmSound();
+    if (navigator.vibrate) {
+        const vibPattern = [500, 200, 500, 200, 700];
+        try { navigator.vibrate(vibPattern); } catch (e) {}
+        bergerAlarmVibrateTimer = setInterval(() => {
+            try { navigator.vibrate(vibPattern); } catch (e) {}
+        }, 2400);
+    }
+
+    const titleEl = document.getElementById('bergerAlarmTitle');
+    if (titleEl) {
+        titleEl.textContent = hourLabel
+            ? `Rappel de ${hourLabel} — Écrivez à vos fidèles !`
+            : 'Rappel Culte — Écrivez à vos fidèles !';
+    }
+    openModal('bergerAlarmModalBackdrop');
+
+    if ('Notification' in window && Notification.permission === 'granted') {
+        const bodyText = 'N\'oubliez pas d\'écrire sur WhatsApp à vos fidèles confiés pour le rappel du culte.';
+        try {
+            const reg = await navigator.serviceWorker?.getRegistration?.();
+            if (reg && reg.showNotification) {
+                await reg.showNotification('Rappel Culte — Espace Berger', {
+                    body: bodyText,
+                    icon: 'icons/icon-192.png',
+                    vibrate: [500, 200, 500, 200, 700],
+                    requireInteraction: true,
+                    renotify: true,
+                    tag: 'berger-culte-alarm'
+                });
+            } else {
+                new Notification('Rappel Culte — Espace Berger', { body: bodyText, icon: 'icons/icon-192.png' });
+            }
+        } catch (e) {}
+    }
+}
+
+async function enableAndTestBergerAlarm() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+    }
+    showToast('success', 'Alarme activée (Lun, Jeu, Sam à 08h, 13h, 15h, 18h, 21h). Test en cours...');
+    await triggerBergerCulteAlarm('Test');
+}
+
+function checkBergerScheduledAlarm() {
+    if (!currentUser || getUserRoleCategory(currentUser?.role) !== 'shepherd') return;
+    const now = new Date();
+    const day = now.getDay();
+    const hour = now.getHours();
+    const min = now.getMinutes();
+
+    if (!BERGER_ALARM_DAYS.includes(day)) return;
+    if (!BERGER_ALARM_HOURS.includes(hour) || min > 2) return;
+
+    const slotKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}_${String(hour).padStart(2, '0')}`;
+    if (localStorage.getItem('gestionpro_last_berger_alarm') === slotKey) return;
+
+    localStorage.setItem('gestionpro_last_berger_alarm', slotKey);
+    triggerBergerCulteAlarm(`${String(hour).padStart(2, '0')}h00`);
+}
+
+function initBergerAlarmScheduler() {
+    if (bergerAlarmSchedulerTimer) clearInterval(bergerAlarmSchedulerTimer);
+    bergerAlarmSchedulerTimer = setInterval(checkBergerScheduledAlarm, 15000);
+    checkBergerScheduledAlarm();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initPwaFeatures();
     applySettingsToUI();
     renderAll();
     checkAuthSession();
+    initBergerAlarmScheduler();
 
     const now = new Date();
     const dateFormatted = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
