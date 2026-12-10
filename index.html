@@ -2185,9 +2185,7 @@
                                     <tr>
                                         <th>Membre</th>
                                         <th>Téléphone</th>
-                                        <th>Rôle / Type</th>
-                                        <th>Groupe &amp; Berger</th>
-                                        <th>Projets</th>
+                                        <th>Groupe</th>
                                         <th>Statut</th>
                                         <th style="text-align:right;">Actions</th>
                                     </tr>
@@ -2733,6 +2731,20 @@
                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Enregistrer</button>
             </div>
         </form>
+    </div>
+</div>
+
+<!-- MODAL DÉTAILS DU MEMBRE (POPUP) -->
+<div class="modal-backdrop" id="memberDetailModalBackdrop" onclick="handleBackdropClick(event, 'memberDetailModalBackdrop')">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-id-card" style="color:var(--sky-primary);"></i> Fiche du Membre</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('memberDetailModalBackdrop')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body" id="memberDetailModalBody"></div>
+        <div class="modal-footer" id="memberDetailModalFooter">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('memberDetailModalBackdrop')">Fermer</button>
+        </div>
     </div>
 </div>
 
@@ -4929,7 +4941,7 @@ function renderMembers() {
     if (filtered.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="empty-state-row">
+                <td colspan="5" class="empty-state-row">
                     <i class="fa-solid fa-users"></i>
                     <strong>Aucun membre trouvé</strong><br>
                     <span style="font-size:0.82rem;">Ajoutez un membre ou ajustez vos filtres de recherche.</span>
@@ -4939,44 +4951,42 @@ function renderMembers() {
     } else {
         filtered.forEach(m => {
             const initials = (m.name || 'M').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
-            const projCount = getMemberProjectCount(m.name);
             const statusClass = m.status === 'Actif' ? 'badge-green' : m.status === 'En mission' ? 'badge-sky' : 'badge-beige';
             const grp = getGroupById(m.groupId);
             const grpName = grp ? grp.name : (m.groupName || '');
-            const shepName = grp ? grp.shepherdName : (m.shepherdName || '');
-            const isShepherd = (m.role || '').toLowerCase().includes('berger');
             const isMine = isMemberAssignedToShepherd(m, currentUser);
             const canEditThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && (isMine || !m.groupId));
             const canMessageThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && isMine);
 
             const tr = document.createElement('tr');
+            tr.style.cursor = 'pointer';
+            tr.title = 'Cliquez pour voir tous les détails';
+            tr.onclick = () => openMemberDetailModal(m.id);
             tr.innerHTML = `
                 <td>
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <div class="user-avatar-circle" style="width:32px; height:32px; font-size:0.75rem;">${escapeHtml(initials)}</div>
+                        <div class="user-avatar-circle" style="width:34px; height:34px; font-size:0.78rem;">${escapeHtml(initials)}</div>
                         <div>
-                            <strong>${escapeHtml(m.name)}</strong>
-                            <div style="font-size:0.72rem; color:var(--text-tertiary);">Depuis ${escapeHtml(String(m.since || ''))}</div>
+                            <strong style="color:var(--text-black);">${escapeHtml(m.name)}</strong>
+                            <div style="font-size:0.72rem; color:var(--sky-dark);">Voir la fiche →</div>
                         </div>
                     </div>
                 </td>
                 <td>
-                    <div style="font-size:0.82rem;"><i class="fa-solid fa-phone" style="color:var(--text-tertiary); margin-right:4px;"></i>${escapeHtml(m.phone || '—')}</div>
+                    <div style="font-size:0.83rem;"><i class="fa-solid fa-phone" style="color:var(--text-tertiary); margin-right:4px;"></i>${escapeHtml(m.phone || '—')}</div>
                 </td>
-                <td><span class="badge ${isShepherd ? 'badge-green' : 'badge-sky'}">${escapeHtml(m.role || "Membre d'église")}</span></td>
                 <td>
                     ${grpName
-                        ? `<div><span class="badge badge-sky"><i class="fa-solid fa-people-roof"></i> ${escapeHtml(grpName)}</span></div>
-                           ${shepName ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : ''}`
-                        : (shepName ? `<div style="font-size:0.74rem; color:var(--text-muted);">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : '<span style="color:var(--text-tertiary); font-size:0.78rem;">Non assigné</span>')}
+                        ? `<span class="badge badge-sky"><i class="fa-solid fa-people-roof"></i> ${escapeHtml(grpName)}</span>`
+                        : '<span style="color:var(--text-tertiary); font-size:0.78rem;">Non assigné</span>'}
                 </td>
-                <td><strong>${projCount}</strong> projet(s)</td>
                 <td><span class="badge ${statusClass}">${escapeHtml(m.status || 'Actif')}</span></td>
-                <td style="text-align:right; white-space:nowrap;">
+                <td style="text-align:right; white-space:nowrap;" onclick="event.stopPropagation()">
+                    <button class="btn btn-outline-sky btn-sm btn-icon-only" onclick="openMemberDetailModal(${m.id})" title="Voir les détails"><i class="fa-regular fa-eye"></i></button>
                     ${canMessageThisMember ? `<button class="btn btn-outline-whatsapp btn-sm btn-icon-only" onclick="openWhatsAppModal(${m.id})" title="Envoyer un message WhatsApp"><i class="fa-brands fa-whatsapp"></i></button>` : ''}
                     ${canEditThisMember ? `
                     <button class="btn btn-outline btn-sm btn-icon-only" onclick="openEditMemberModal(${m.id})" title="Modifier"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteMember(${m.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>` : (canMessageThisMember ? '' : '—')}
+                    <button class="btn btn-danger btn-sm btn-icon-only" onclick="deleteMember(${m.id})" title="Supprimer"><i class="fa-solid fa-trash"></i></button>` : ''}
                 </td>
             `;
             tbody.appendChild(tr);
@@ -4985,6 +4995,79 @@ function renderMembers() {
 
     const badge = document.getElementById('sidebarMembersBadge');
     if (badge) badge.textContent = (roleCat === 'shepherd') ? getAssignedMembersForShepherd(currentUser).length : AppState.members.length;
+}
+
+function openMemberDetailModal(id) {
+    const m = AppState.members.find(x => Number(x.id) === Number(id));
+    if (!m) return;
+    const bodyEl = document.getElementById('memberDetailModalBody');
+    const footerEl = document.getElementById('memberDetailModalFooter');
+    if (!bodyEl || !footerEl) return;
+
+    const initials = (m.name || 'M').split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+    const grp = getGroupById(m.groupId);
+    const grpName = grp ? grp.name : (m.groupName || '');
+    const shepName = grp ? grp.shepherdName : (m.shepherdName || '');
+    const isShepherd = (m.role || '').toLowerCase().includes('berger');
+    const statusClass = m.status === 'Actif' ? 'badge-green' : m.status === 'En mission' ? 'badge-sky' : 'badge-beige';
+    const relatedProjects = AppState.projects.filter(p => p.leadName === m.name);
+
+    const roleCat = getUserRoleCategory(currentUser?.role);
+    const isMine = isMemberAssignedToShepherd(m, currentUser);
+    const canEditThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && (isMine || !m.groupId));
+    const canMessageThisMember = roleCat === 'admin' || (roleCat === 'shepherd' && isMine);
+
+    bodyEl.innerHTML = `
+        <div class="help-hero-card" style="align-items:center;">
+            <div class="user-avatar-circle" style="width:52px; height:52px; font-size:1.05rem;">${escapeHtml(initials)}</div>
+            <div style="min-width:0; flex:1;">
+                <strong style="display:block; font-size:1.05rem; color:var(--text-black); margin-bottom:5px;">${escapeHtml(m.name)}</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                    <span class="badge ${isShepherd ? 'badge-green' : 'badge-sky'}">${escapeHtml(m.role || "Membre d'église")}</span>
+                    <span class="badge ${statusClass}">${escapeHtml(m.status || 'Actif')}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+            <div class="budget-box" style="margin:0;">
+                <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;"><i class="fa-solid fa-phone" style="color:var(--sky-primary);"></i> Téléphone / WhatsApp</span>
+                <strong style="font-size:0.9rem; color:var(--text-black);">${escapeHtml(m.phone || 'Non renseigné')}</strong>
+            </div>
+            <div class="budget-box" style="margin:0;">
+                <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;"><i class="fa-regular fa-calendar" style="color:var(--sky-primary);"></i> Membre depuis</span>
+                <strong style="font-size:0.9rem; color:var(--text-black);">${escapeHtml(String(m.since || '—'))}</strong>
+            </div>
+            <div class="budget-box" style="margin:0;">
+                <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;"><i class="fa-solid fa-people-roof" style="color:var(--sky-primary);"></i> Groupe / Cellule</span>
+                <strong style="font-size:0.9rem; color:var(--text-black);">${escapeHtml(grpName || 'Non assigné')}</strong>
+            </div>
+            <div class="budget-box" style="margin:0;">
+                <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block;"><i class="fa-solid fa-user-tie" style="color:var(--sky-primary);"></i> Berger Responsable</span>
+                <strong style="font-size:0.9rem; color:var(--text-black);">${escapeHtml(shepName || 'Non assigné')}</strong>
+            </div>
+        </div>
+
+        <div class="budget-box" style="margin-top:12px;">
+            <span style="font-size:0.72rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); display:block; margin-bottom:4px;"><i class="fa-solid fa-diagram-project" style="color:var(--sky-primary);"></i> Projets dirigés (${relatedProjects.length})</span>
+            ${relatedProjects.length > 0
+                ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${relatedProjects.map(p => `<span class="badge badge-sky">${escapeHtml(p.title)}</span>`).join('')}</div>`
+                : '<span style="font-size:0.82rem; color:var(--text-muted);">Aucun projet dirigé actuellement.</span>'}
+        </div>
+    `;
+
+    footerEl.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; width:100%; justify-content:space-between; align-items:center;">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${canMessageThisMember ? `<button type="button" class="btn btn-whatsapp btn-sm" onclick="closeModal('memberDetailModalBackdrop'); openWhatsAppModal(${m.id});"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>` : ''}
+                ${canEditThisMember ? `<button type="button" class="btn btn-outline-sky btn-sm" onclick="closeModal('memberDetailModalBackdrop'); openEditMemberModal(${m.id});"><i class="fa-solid fa-pen"></i> Modifier</button>` : ''}
+                ${canEditThisMember ? `<button type="button" class="btn btn-danger btn-sm" onclick="closeModal('memberDetailModalBackdrop'); deleteMember(${m.id});"><i class="fa-solid fa-trash"></i> Supprimer</button>` : ''}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('memberDetailModalBackdrop')">Fermer</button>
+        </div>
+    `;
+
+    openModal('memberDetailModalBackdrop');
 }
 
 function openMemberModal() {
