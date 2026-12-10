@@ -2173,17 +2173,6 @@
                                     <option value="En mission">En mission</option>
                                     <option value="Inactif">Inactif</option>
                                 </select>
-                                <select class="form-select" id="memberFilterDept" onchange="renderMembers()">
-                                    <option value="all">Tous les Départements</option>
-                                    <option value="Direction">Direction</option>
-                                    <option value="Technique">Technique</option>
-                                    <option value="Opérations">Opérations</option>
-                                    <option value="Finance">Finance</option>
-                                    <option value="Communication">Communication</option>
-                                    <option value="Logistique">Logistique</option>
-                                    <option value="Église / Cellule">Église / Cellule</option>
-                                    <option value="Général">Général</option>
-                                </select>
                                 <select class="form-select" id="memberFilterGroup" onchange="renderMembers()">
                                     <option value="all">Tous les Groupes / Bergers</option>
                                 </select>
@@ -2195,10 +2184,9 @@
                                 <thead>
                                     <tr>
                                         <th>Membre</th>
-                                        <th>Contact</th>
+                                        <th>Téléphone</th>
                                         <th>Rôle / Type</th>
                                         <th>Groupe &amp; Berger</th>
-                                        <th>Département</th>
                                         <th>Projets</th>
                                         <th>Statut</th>
                                         <th style="text-align:right;">Actions</th>
@@ -2525,7 +2513,6 @@
                             <option value="Opérationnel">Opérationnel</option>
                             <option value="Infrastructure">Infrastructure</option>
                             <option value="Digital / IT">Digital / IT</option>
-                            <option value="Commercial">Commercial</option>
                             <option value="Événementiel">Événementiel</option>
                             <option value="Social / Communautaire">Social / Communautaire</option>
                             <option value="Autre">Autre</option>
@@ -2575,18 +2562,13 @@
                     <input type="range" id="mProjProgress" min="0" max="100" value="0" style="width:100%; accent-color:var(--sky-primary);" oninput="document.getElementById('mProjProgressVal').textContent=this.value+'%'">
                 </div>
 
-                <div class="form-section-header"><i class="fa-solid fa-users"></i> Responsable & Équipe Assignée</div>
+                <div class="form-section-header"><i class="fa-solid fa-user-tie"></i> Responsable du Projet</div>
 
                 <div class="form-group">
                     <label class="form-label">Chef de Projet / Responsable</label>
                     <select class="form-select" id="mProjLeadSelect">
                         <option value="">— Non assigné —</option>
                     </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Membres de l'équipe</label>
-                    <div class="team-checkbox-grid" id="mProjTeamCheckboxes"></div>
                 </div>
 
                 <div class="form-section-header"><i class="fa-solid fa-list-check"></i> Tâches / Jalons du Projet</div>
@@ -2709,41 +2691,16 @@
 
                 <div class="form-grid">
                     <div class="form-group">
-                        <label class="form-label">Téléphone</label>
+                        <label class="form-label">Téléphone (WhatsApp)</label>
                         <input type="tel" class="form-input" id="mMemPhone" placeholder="+243 ..." required>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-input" id="mMemEmail" placeholder="nom@exemple.com">
-                    </div>
-                </div>
-
-                <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Rôle / Fonction</label>
                         <select class="form-select" id="mMemRole">
                             <option value="Membre d'église">Membre d'église</option>
                             <option value="Berger">Berger (Responsable de groupe)</option>
-                            <option value="Membre">Membre</option>
                             <option value="Chargé des Finances">Chargé des Finances</option>
-                            <option value="Chef de projet">Chef de projet</option>
                             <option value="Responsable">Responsable</option>
-                            <option value="Trésorier">Trésorier</option>
-                            <option value="Technicien">Technicien</option>
-                            <option value="Consultant">Consultant / Bénévole</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Département</label>
-                        <select class="form-select" id="mMemDepartment">
-                            <option value="Église / Cellule">Église / Cellule</option>
-                            <option value="Général">Général</option>
-                            <option value="Direction">Direction</option>
-                            <option value="Technique">Technique</option>
-                            <option value="Opérations">Opérations</option>
-                            <option value="Finance">Finance</option>
-                            <option value="Communication">Communication</option>
-                            <option value="Logistique">Logistique</option>
                         </select>
                     </div>
                 </div>
@@ -2875,14 +2832,9 @@
 
                 <div class="form-group">
                     <label class="form-label">Berger Assigné à ce Groupe</label>
-                    <select class="form-select" id="mGrpShepherdSelect" onchange="handleGroupShepherdSelectChange(this.value)">
-                        <option value="">— Choisir un berger ou saisir ci-dessous —</option>
+                    <select class="form-select" id="mGrpShepherdSelect" required>
+                        <option value="">— Choisir un compte Berger —</option>
                     </select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nom du Berger (ou saisie manuelle)</label>
-                    <input type="text" class="form-input" id="mGrpShepherdName" placeholder="Ex: Berger David MUKENDI" required>
                 </div>
 
                 <div class="form-group">
@@ -2918,7 +2870,7 @@
                         <label class="form-label">Nom de Connexion (Identifiant)</label>
                         <input type="text" class="form-input" id="mUsrName" placeholder="Ex: Sarah LUKUSA" required>
                     </div>
-                    <div class="form-group">
+                    <div class="form-group" id="mUsrPasswordGroup">
                         <label class="form-label">Mot de Passe <small id="mUsrPassHint" style="font-weight:400; color:var(--text-muted);"></small></label>
                         <input type="password" class="form-input" id="mUsrPassword" placeholder="Minimum 6 caractères">
                     </div>
@@ -4267,9 +4219,8 @@ function renderProjects() {
     });
 }
 
-function populateProjectMemberSelectors(selectedLead = '', selectedTeam = []) {
+function populateProjectMemberSelectors(selectedLead = '') {
     const leadSel = document.getElementById('mProjLeadSelect');
-    const teamGrid = document.getElementById('mProjTeamCheckboxes');
 
     if (leadSel) {
         leadSel.innerHTML = '<option value="">— Non assigné —</option>';
@@ -4280,21 +4231,6 @@ function populateProjectMemberSelectors(selectedLead = '', selectedTeam = []) {
             if (m.name === selectedLead) opt.selected = true;
             leadSel.appendChild(opt);
         });
-    }
-
-    if (teamGrid) {
-        teamGrid.innerHTML = '';
-        if (AppState.members.length === 0) {
-            teamGrid.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">Aucun membre enregistré pour le moment.</span>';
-        } else {
-            AppState.members.forEach(m => {
-                const checked = selectedTeam.includes(m.name) || selectedTeam.includes(m.id);
-                const lbl = document.createElement('label');
-                lbl.className = 'team-check-item';
-                lbl.innerHTML = `<input type="checkbox" value="${escapeHtml(m.name)}" ${checked ? 'checked' : ''}> <span>${escapeHtml(m.name)}</span>`;
-                teamGrid.appendChild(lbl);
-            });
-        }
     }
 }
 
@@ -4392,7 +4328,6 @@ function openEditProjectModal(id) {
 async function handleSaveProject(e) {
     e.preventDefault();
     const id = document.getElementById('projectEditId').value;
-    const teamMembers = Array.from(document.querySelectorAll('#mProjTeamCheckboxes input:checked')).map(c => c.value);
 
     const payload = {
         title: document.getElementById('mProjTitle').value.trim(),
@@ -4403,7 +4338,7 @@ async function handleSaveProject(e) {
         budget: Number(document.getElementById('mProjBudget').value) || 0,
         progress: parseInt(document.getElementById('mProjProgress').value, 10) || 0,
         leadName: document.getElementById('mProjLeadSelect').value,
-        teamMembers,
+        teamMembers: [],
         tasks: tempProjectTasks,
         startDate: document.getElementById('mProjStartDate').value,
         deadline: document.getElementById('mProjDeadline').value
@@ -4794,14 +4729,6 @@ function populateGroupModalFields(selectedShepherdName = '', selectedGroupId = n
     }
 }
 
-function handleGroupShepherdSelectChange(val) {
-    if (!val) return;
-    try {
-        const parsed = JSON.parse(val);
-        if (parsed.name) document.getElementById('mGrpShepherdName').value = parsed.name;
-    } catch (e) {}
-}
-
 function openGroupModal() {
     document.getElementById('groupModalForm')?.reset();
     document.getElementById('groupEditId').value = '';
@@ -4816,7 +4743,6 @@ function openEditGroupModal(id) {
     document.getElementById('groupEditId').value = g.id;
     document.getElementById('mGrpName').value = g.name || '';
     document.getElementById('mGrpCategory').value = g.category || 'Cellule / Église';
-    document.getElementById('mGrpShepherdName').value = g.shepherdName || '';
     document.getElementById('mGrpDesc').value = g.description || '';
     populateGroupModalFields(g.shepherdName || '', g.id);
     document.getElementById('groupModalTitle').innerHTML = '<i class="fa-solid fa-pen" style="color:var(--sky-primary);"></i> Modifier le Groupe';
@@ -4828,14 +4754,24 @@ async function handleSaveGroup(e) {
     const id = document.getElementById('groupEditId').value;
     const shepSelectVal = document.getElementById('mGrpShepherdSelect').value;
     let shepherdUserId = null;
+    let shepherdName = '';
     try {
-        if (shepSelectVal) shepherdUserId = JSON.parse(shepSelectVal).userId || null;
+        if (shepSelectVal) {
+            const parsed = JSON.parse(shepSelectVal);
+            shepherdUserId = parsed.userId || null;
+            shepherdName = (parsed.name || '').trim();
+        }
     } catch (err) {}
+
+    if (!shepherdName) {
+        showToast('error', 'Veuillez sélectionner un Berger responsable.');
+        return;
+    }
 
     const payload = {
         name: document.getElementById('mGrpName').value.trim(),
         category: document.getElementById('mGrpCategory').value,
-        shepherdName: document.getElementById('mGrpShepherdName').value.trim(),
+        shepherdName,
         shepherdUserId,
         description: document.getElementById('mGrpDesc').value.trim()
     };
@@ -4951,7 +4887,6 @@ function renderMembers() {
 
     const search = (document.getElementById('memberFilterSearch')?.value || '').toLowerCase();
     const status = document.getElementById('memberFilterStatus')?.value || 'all';
-    const dept = document.getElementById('memberFilterDept')?.value || 'all';
     const grpFilter = filterSel?.value || 'all';
     const canEdit = roleCat === 'admin' || roleCat === 'shepherd';
 
@@ -4969,10 +4904,9 @@ function renderMembers() {
         const grp = getGroupById(m.groupId);
         const grpName = grp ? grp.name : (m.groupName || '');
         const shepName = grp ? grp.shepherdName : (m.shepherdName || '');
-        const text = `${m.name} ${m.phone} ${m.email || ''} ${m.role || ''} ${m.department || ''} ${grpName} ${shepName}`.toLowerCase();
+        const text = `${m.name} ${m.phone} ${m.role || ''} ${grpName} ${shepName}`.toLowerCase();
         const matchSearch = text.includes(search);
         const matchStatus = status === 'all' || m.status === status;
-        const matchDept = dept === 'all' || (m.department || 'Général') === dept;
 
         let matchGroup = true;
         if (roleCat === 'shepherd') {
@@ -4987,7 +4921,7 @@ function renderMembers() {
             matchGroup = Number(m.groupId) === Number(grpFilter);
         }
 
-        return matchSearch && matchStatus && matchDept && matchGroup;
+        return matchSearch && matchStatus && matchGroup;
     });
 
     tbody.innerHTML = '';
@@ -4995,7 +4929,7 @@ function renderMembers() {
     if (filtered.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="empty-state-row">
+                <td colspan="7" class="empty-state-row">
                     <i class="fa-solid fa-users"></i>
                     <strong>Aucun membre trouvé</strong><br>
                     <span style="font-size:0.82rem;">Ajoutez un membre ou ajustez vos filtres de recherche.</span>
@@ -5028,7 +4962,6 @@ function renderMembers() {
                 </td>
                 <td>
                     <div style="font-size:0.82rem;"><i class="fa-solid fa-phone" style="color:var(--text-tertiary); margin-right:4px;"></i>${escapeHtml(m.phone || '—')}</div>
-                    ${m.email ? `<div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(m.email)}</div>` : ''}
                 </td>
                 <td><span class="badge ${isShepherd ? 'badge-green' : 'badge-sky'}">${escapeHtml(m.role || "Membre d'église")}</span></td>
                 <td>
@@ -5037,7 +4970,6 @@ function renderMembers() {
                            ${shepName ? `<div style="font-size:0.74rem; color:var(--text-muted); margin-top:3px;">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : ''}`
                         : (shepName ? `<div style="font-size:0.74rem; color:var(--text-muted);">Berger : <strong>${escapeHtml(shepName)}</strong></div>` : '<span style="color:var(--text-tertiary); font-size:0.78rem;">Non assigné</span>')}
                 </td>
-                <td><span class="badge badge-beige">${escapeHtml(m.department || 'Général')}</span></td>
                 <td><strong>${projCount}</strong> projet(s)</td>
                 <td><span class="badge ${statusClass}">${escapeHtml(m.status || 'Actif')}</span></td>
                 <td style="text-align:right; white-space:nowrap;">
@@ -5086,9 +5018,7 @@ function openEditMemberModal(id) {
     document.getElementById('memberEditId').value = m.id;
     document.getElementById('mMemName').value = m.name || '';
     document.getElementById('mMemPhone').value = m.phone || '';
-    document.getElementById('mMemEmail').value = m.email || '';
     document.getElementById('mMemRole').value = m.role || "Membre d'église";
-    document.getElementById('mMemDepartment').value = m.department || 'Église / Cellule';
     document.getElementById('mMemStatus').value = m.status || 'Actif';
     document.getElementById('mMemSince').value = m.since || new Date().getFullYear();
     document.getElementById('mMemGroupId').value = m.groupId ? String(m.groupId) : '';
@@ -5107,9 +5037,9 @@ async function handleSaveMember(e) {
     const payload = {
         name: document.getElementById('mMemName').value.trim(),
         phone: document.getElementById('mMemPhone').value.trim(),
-        email: document.getElementById('mMemEmail').value.trim(),
+        email: '',
         role: document.getElementById('mMemRole').value,
-        department: document.getElementById('mMemDepartment').value,
+        department: 'Église / Cellule',
         groupId: grpObj ? Number(grpObj.id) : null,
         groupName: grpObj ? grpObj.name : '',
         shepherdName: grpObj ? (grpObj.shepherdName || (isBergerUser ? currentUser.name : '')) : (isBergerUser ? currentUser.name : ''),
@@ -5279,6 +5209,8 @@ function updateUserRoleOptionsUI() {
 function openUserModal() {
     document.getElementById('userModalForm')?.reset();
     document.getElementById('userEditId').value = '';
+    const passGrp = document.getElementById('mUsrPasswordGroup');
+    if (passGrp) passGrp.style.display = 'block';
     const passInp = document.getElementById('mUsrPassword');
     if (passInp) {
         passInp.disabled = false;
@@ -5299,14 +5231,14 @@ function openEditUserModal(id) {
     populateGroupDropdowns();
     document.getElementById('userEditId').value = u.id;
     document.getElementById('mUsrName').value = u.name || '';
+    const passGrp = document.getElementById('mUsrPasswordGroup');
+    if (passGrp) passGrp.style.display = 'none';
     const passInp = document.getElementById('mUsrPassword');
     if (passInp) {
         passInp.value = '';
         passInp.required = false;
         passInp.disabled = true;
-        passInp.placeholder = 'Non modifiable ici (sécurité Supabase Auth)';
     }
-    document.getElementById('mUsrPassHint').textContent = '(non modifiable ici — recréer le compte si oublié)';
     document.getElementById('mUsrRole').value = u.role || "Membre d'église";
     const ledGrps = getShepherdLedGroups(u);
     const grpSel = document.getElementById('mUsrGroupId');
